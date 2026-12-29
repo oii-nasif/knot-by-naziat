@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twisted with Love</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Gaegu:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout idea: a maker's worktable. Photos lie pinned and taped at angles,
+     notes are handwritten, and one strand of yarn unwinds down the page as you scroll. */
+  --blush: #fcebe4;      /* table surface */
+  --paper: #fffaf3;      /* notes, photo borders */
+  --mocha: #3b2417;      /* ink + dark sections (the scarf) */
+  --latte: #c9a47a;      /* scarf stripe */
+  --magenta: #d81b67;    /* lily bag / coaster edge */
+  --butter: #f7d95c;     /* ribbon + lily centre */
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --font-hand: "Gaegu", "Comic Sans MS", cursive;
+  --font-body: "DM Sans", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0; background: var(--blush); color: var(--mocha);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.6;
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px dashed var(--magenta); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1; }
+h2 { font-size: clamp(2.2rem, 6vw, 4.2rem); font-weight: 800; letter-spacing: -0.03em; }
+.hand { font-family: var(--font-hand); font-size: 1.35rem; line-height: 1.25; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 64px); }
+section { padding: clamp(56px, 9vw, 120px) 0; position: relative; }
+
+/* yarn strand that unwinds with scroll */
+#strand { position: fixed; left: 6px; top: 0; height: 100%; width: 44px; z-index: 5; pointer-events: none; }
+#strand path { fill: none; stroke: var(--magenta); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+#trail { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+@media (max-width: 800px) { #strand { display: none; } }
+
+/* nav */
+header { position: sticky; top: 0; z-index: 20; background: var(--blush); box-shadow: 0 0 0 100vmax var(--blush), 0 2px 0 100vmax rgba(59,36,23,.12); clip-path: inset(0 -100vmax -4px); }
+nav { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; justify-content: space-between; padding: 12px 0; }
+.logo { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.ball { width: 30px; height: 30px; border-radius: 50%; background:
+  repeating-linear-gradient(35deg, transparent 0 4px, rgba(255,255,255,.45) 4px 5px),
+  repeating-linear-gradient(-50deg, transparent 0 5px, rgba(0,0,0,.18) 5px 6px), var(--magenta);
+  animation: roll 9s linear infinite; }
+@keyframes roll { to { transform: rotate(360deg); } }
+nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; }
+nav ul a { display: block; text-decoration: none; font-weight: 500; padding: 5px 14px; border-radius: 999px; border: 2px solid transparent; transition: background .2s, border-color .2s, transform .2s; }
+nav ul a:hover { background: var(--butter); border-color: var(--mocha); transform: rotate(-2deg); }
+
+/* hero */
+.hero { padding-top: clamp(28px, 5vw, 60px); }
+.hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+h1 { font-size: clamp(3.4rem, 11vw, 8.5rem); font-weight: 800; letter-spacing: -0.05em; line-height: .86; }
+h1 em { font-style: normal; color: var(--magenta); display: inline-block; transform: rotate(-4deg); font-family: var(--font-hand); font-weight: 700; letter-spacing: -0.02em; font-size: 1.12em; }
+.lede { max-width: 46ch; margin: 26px 0 0; font-size: 1.12rem; }
+.status { display: inline-flex; align-items: center; gap: 10px; background: var(--paper); border: 2px solid var(--mocha); border-radius: 999px; padding: 6px 16px 6px 12px; margin-bottom: 26px; font-weight: 500; font-size: .95rem; box-shadow: 3px 3px 0 var(--mocha); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #2fa84f; animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(47,168,79,.25); } }
+.collage { position: relative; min-height: clamp(380px, 48vw, 600px); }
+.photo { background: var(--paper); padding: 10px 10px 38px; box-shadow: 0 14px 30px -12px rgba(59,36,23,.55); position: relative; transition: transform .35s cubic-bezier(.3,1.5,.5,1); margin: 0; }
+.photo img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+.photo figcaption { position: absolute; bottom: 5px; left: 12px; right: 12px; font-family: var(--font-hand); font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.photo::before { content: ""; position: absolute; top: -14px; left: 50%; width: 92px; height: 28px; margin-left: -46px; background: rgba(247,217,92,.8); transform: rotate(-3deg); z-index: 1; }
+.photo:hover { transform: rotate(0) scale(1.03) !important; z-index: 3; }
+.collage .photo.a { position: absolute; width: 68%; right: 0; top: 0; transform: rotate(4deg); }
+.collage .photo.a figcaption { text-align: right; left: 40%; }
+.collage .sticker { bottom: -4%; }
+.coaster { position: absolute; left: 0; bottom: 0; width: 46%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; z-index: 2; box-shadow: 0 14px 30px -10px rgba(59,36,23,.6); animation: roll 60s linear infinite; }
+.coaster img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transform: scale(1.17); }
+.sticker { position: absolute; right: -6px; bottom: 6%; z-index: 4; background: var(--butter); border: 2px solid var(--mocha); padding: 8px 14px; transform: rotate(-7deg); box-shadow: 3px 3px 0 var(--mocha); }
+
+/* section headings */
+.head { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: end; justify-content: space-between; margin-bottom: clamp(28px, 5vw, 56px); }
+.head p { max-width: 44ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--mocha); background: var(--blush); }
+button { font: inherit; font-weight: 700; cursor: pointer; background: var(--butter); color: var(--mocha); border: 2px solid var(--mocha); border-radius: 999px; padding: 6px 16px; box-shadow: 3px 3px 0 var(--mocha); transition: transform .1s, box-shadow .1s; }
+button:hover { background: var(--magenta); color: var(--paper); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--mocha); }
+button:active { transform: translate(3px, 3px); box-shadow: none; }
+.piece .photo:hover { background: var(--paper); color: var(--mocha); box-shadow: 0 26px 44px -14px rgba(0,0,0,.7); }
+.big-link:active { transform: translate(5px, 5px); box-shadow: none; }
+
+/* scroll reveal: only set by script, so the page is complete without it */
+.reveal { opacity: 0; translate: 0 34px; transition: opacity .7s ease, translate .7s cubic-bezier(.2,.8,.3,1); }
+.reveal.in { opacity: 1; translate: 0 0; }
+
+/* scalloped edge, borrowed from the coaster */
+.scallop { height: 22px; background: radial-gradient(circle at 22px 0, var(--blush) 21px, transparent 22px) repeat-x; background-size: 44px 22px; background-color: var(--mocha); }
+.scallop.up { background-image: radial-gradient(circle at 22px 22px, var(--blush) 21px, transparent 22px); }
+
+/* finished */
+.dark { background: var(--mocha); color: var(--paper); }
+.dark h2 { color: var(--butter); }
+.gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
+#finished .wrap { max-width: 1340px; }
+.piece { color: var(--mocha); display: grid; gap: 14px; }
+.piece .photo { cursor: zoom-in; border: 0; width: 100%; display: block; border-radius: 0; text-align: left; font-weight: 400; }
+.piece .info { color: var(--paper); padding: 0 4px; }
+.piece h3 { font-size: 1.6rem; font-weight: 800; color: var(--paper); }
+.piece .info p { margin: 6px 0 0; font-size: .97rem; opacity: .9; max-width: 44ch; }
+.piece dl { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: .85rem; }
+.piece dt { color: var(--latte); display: inline; font-weight: 700; }
+.piece dd { display: inline; margin: 0 0 0 4px; }
+.p1 { grid-column: 1 / span 6; } .p1 .photo { transform: rotate(-3deg); }
+.p2 { grid-column: 7 / span 6; margin-top: 90px; } .p2 .photo { transform: rotate(2deg); }
+.p3 { grid-column: 1 / span 6; margin-top: -30px; } .p3 .photo { transform: rotate(3deg); }
+.p4 { grid-column: 7 / span 6; margin-top: 60px; } .p4 .photo { transform: rotate(-2deg); }
+.p5 { grid-column: 1 / span 6; margin-top: -30px; } .p5 .photo { transform: rotate(2.5deg); }
+.p6 { grid-column: 7 / span 6; margin-top: 60px; } .p6 .photo { transform: rotate(-3deg); }
+.p7 { grid-column: 4 / span 6; margin-top: 40px; } .p7 .photo { transform: rotate(1.5deg); }
+.p5 .photo::before { background: rgba(216,27,103,.7); }
+.p3 .photo::before, .p2 .photo::before { background: rgba(216,27,103,.7); transform: rotate(4deg); }
+
+/* journal */
+.notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.note { padding: 20px 18px 24px; box-shadow: 0 10px 18px -10px rgba(59,36,23,.5); position: relative; }
+.note time { font-family: var(--font-body); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 8px; opacity: .75; }
+.note:nth-child(1) { background: var(--butter); transform: rotate(-2deg); }
+.note:nth-child(2) { background: var(--paper); transform: rotate(1.5deg) translateY(18px); }
+.note:nth-child(3) { background: #ffb7cf; transform: rotate(-1deg); }
+.note:nth-child(4) { background: #cfe8d9; transform: rotate(2.5deg) translateY(26px); }
+.note::before { content: ""; position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--magenta); border: 2px solid var(--mocha); box-shadow: 2px 3px 0 rgba(59,36,23,.3); }
+
+/* yarn shelf */
+.shelf { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 70px; padding: 26px; border: 2px dashed var(--mocha); border-radius: 22px; align-items: center; }
+.shelf > p { flex: 1 1 220px; margin: 0; }
+.skeins { display: flex; flex-wrap: wrap; gap: 14px; }
+.skein { display: grid; justify-items: center; gap: 6px; font-size: .8rem; font-weight: 700; }
+.skein i { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--mocha); background:
+  repeating-linear-gradient(40deg, transparent 0 5px, rgba(255,255,255,.4) 5px 6px),
+  repeating-linear-gradient(-55deg, transparent 0 6px, rgba(0,0,0,.2) 6px 7px), var(--c); transition: transform .5s; }
+.skein:hover i { transform: rotate(200deg) scale(1.1); }
+
+/* contact */
+.cta { text-align: left; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
+.cta p { max-width: 48ch; }
+.big-link { display: inline-block; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 3vw, 2rem); background: var(--magenta); color: var(--paper); text-decoration: none; padding: 14px 30px; border-radius: 999px; border: 2px solid var(--mocha); box-shadow: 5px 5px 0 var(--mocha); margin-top: 10px; transition: transform .15s; }
+.big-link:hover { transform: rotate(-2deg) scale(1.04); }
+.steps { list-style: none; padding: 22px; margin: 0; background: var(--paper); border: 2px solid var(--mocha); border-radius: 18px; transform: rotate(1.5deg); counter-reset: s; display: grid; gap: 10px; }
+.steps li { counter-increment: s; display: flex; gap: 12px; }
+.steps li::before { content: counter(s); flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--butter); border: 2px solid var(--mocha); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+footer { padding: 26px 0 40px; font-size: .9rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+/* lightbox */
+dialog { border: 0; padding: 12px; background: var(--paper); max-width: min(92vw, 720px); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+dialog::backdrop { background: rgba(59,36,23,.8); }
+dialog img { max-height: 80vh; width: auto; margin: 0 auto; }
+dialog form { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; }
+
+@media (max-width: 900px) {
+  .hero-grid, .cta { grid-template-columns: 1fr; }
+  .notes { grid-template-columns: 1fr 1fr; }
+  .piece { grid-column: 1 / -1 !important; margin-top: 0 !important; }
+}
+@media (max-width: 480px) { .notes { grid-template-columns: 1fr; } .note:nth-child(n) { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+  #trail { display: none; }
+}
+</style>
+</head>
+<body>
+
+<svg id="strand" viewBox="0 0 44 1000" preserveAspectRatio="none" aria-hidden="true">
+  <path pathLength="1" d="M22 0 C 44 60, 0 110, 22 170 S 44 280, 22 340 S 0 450, 22 510 S 44 620, 22 680 S 0 790, 22 850 S 40 950, 22 1000"/>
+</svg>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<header class="wrap">
+  <nav aria-label="Main">
+    <a class="logo" href="#top"><span class="ball"></span>Twisted with Love</a>
+    <ul>
+      <li><a href="#finished">Finished pieces</a></li>
+      <li><a href="#journal">Studio notes</a></li>
+      <li><a href="#order">Order something</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="status"><span class="dot"></span>Studio is open · taking custom orders</div>
+      <h1>Twisted <em>with</em> love</h1>
+      <p class="lede">Handmade crochet, one loop at a time. Come in, mind the yarn on the floor. Some things here are finished and wrapped. Others are still half a ball of wool and a good idea.</p>
+    </div>
+    <div class="collage">
+      <figure class="photo a">
+        <img src="photos/studio-lily-bag.jpg" alt="Crochet shoulder bag shaped like a pink lily, with ruffled magenta petal edges and a yellow centre">
+        <figcaption>the lily bag, fresh off the hook</figcaption>
+      </figure>
+      <div class="coaster"><img src="photos/studio-coaster.jpg" alt="Round pink crochet coaster with a scalloped red border"></div>
+      <div class="sticker hand">made by hand,<br>mistakes &amp; all</div>
+    </div>
+  </div>
+</section>
+
+<div class="scallop"></div>
+<section id="finished" class="dark">
+  <div class="wrap">
+    <div class="head">
+      <h2>Finished<br>&amp; fastened off</h2>
+      <p>Ends woven in, blocked and photographed. Tap a photo for a closer look at the stitches.</p>
+    </div>
+    <div class="gallery">
+      <article class="piece p1">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/studio-lily-bag.jpg" alt="Lily-shaped crochet bag with ruffled magenta petals, beside a small hand mirror">
+          <figcaption>Lily bag</figcaption>
+        </button>
+        <div class="info">
+          <h3>The lily bag</h3>
+          <p>Six petals with ruffled edges, each with a yellow vein, stitched around a yellow centre. It started as a small painting of a lily.</p>
+          <dl><div><dt>Yarn</dt><dd>cotton, 4 pinks</dd></div><div><dt>Strap</dt><dd>crossbody</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece p2">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/studio-mocha-scarf.jpg" alt="Long ribbed crochet scarf in dark brown, mid brown and beige stripes with tassels, beside a ceramic mug and vintage scissors">
+          <figcaption>Mocha scarf, with actual mocha</figcaption>
+        </button>
+        <div class="info">
+          <h3>The mocha scarf</h3>
+          <p>Worked lengthwise in three coffee shades so the stripes run end to end. Finished with a full fringe of tassels.</p>
+          <dl><div><dt>Stitch</dt><dd>back-loop ribbing</dd></div><div><dt>Fringe</dt><dd>tassels, both ends</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece p5">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/studio-red-lily.jpg" alt="Red crochet lily with yellow stamens and a green leaf, with a string of pearls">
+          <figcaption>red lily, single stem</figcaption>
+        </button>
+        <div class="info">
+          <h3>The red lily</h3>
+          <p>A single stem with six shaped petals, yellow stamens and a curled green leaf. It never needs water.</p>
+          <dl><div><dt>Made</dt><dd>November 2025</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece p6">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/studio-sunflower.jpg" alt="Crochet sunflower with two green leaves, wrapped in brown paper and white net and tied with a red ribbon">
+          <figcaption>one sunflower, gift wrapped</figcaption>
+        </button>
+        <div class="info">
+          <h3>Sunflower bouquet</h3>
+          <p>One sunflower wrapped in kraft paper and net, tied with a red ribbon.</p>
+          <dl><div><dt>Made</dt><dd>October 2025</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece p3">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/studio-coaster.jpg" alt="Round pink crochet coaster with a looped red border">
+          <figcaption>Coaster no. 1</figcaption>
+        </button>
+        <div class="info">
+          <h3>Pink coaster</h3>
+          <p>A flat circle in the round with a looped red border. The first of a set of six.</p>
+          <dl><div><dt>Border</dt><dd>chain loops</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece p4">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/studio-ribbon-scarf.jpg" alt="The brown striped scarf folded and tied with a yellow satin ribbon">
+          <figcaption>wrapped &amp; ready to go</figcaption>
+        </button>
+        <div class="info">
+          <h3>Tied with a ribbon</h3>
+          <p>Every piece leaves folded and tied with a satin bow. This is the mocha scarf on its way out.</p>
+        </div>
+      </article>
+      <article class="piece p7">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/studio-striped-scarf.jpg" alt="Crochet scarf in black, grey-blue and cream stripes with a handmade tag, laid next to a phone showing the reference photo">
+          <figcaption>expectation vs reality</figcaption>
+        </button>
+        <div class="info">
+          <h3>The reference-photo scarf</h3>
+          <p>A custom order made from a picture on a phone. The phone is in the shot so you can compare the two.</p>
+          <dl><div><dt>Made</dt><dd>November 2025</dd></div><div><dt>Colours</dt><dd>black, grey-blue, cream</dd></div></dl>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+<div class="scallop up"></div>
+
+<section id="journal">
+  <div class="wrap">
+    <div class="head">
+      <h2>Studio notes</h2>
+      <p>Short updates from the worktable, pinned up as they happen.</p>
+    </div>
+    <div class="notes">
+      <article class="note hand"><time datetime="2026-12-27">27 Dec</time>Tote is past the halfway row. Moss stitch eats yarn faster than I planned, so a fourth ball is on order.</article>
+      <article class="note hand"><time datetime="2026-12-21">21 Dec</time>Mocha scarf wrapped and handed over. Yellow ribbon was the right call.</article>
+      <article class="note hand"><time datetime="2026-12-14">14 Dec</time>Frogged the lily bag strap twice. Third try sits flat on the shoulder. Worth it.</article>
+      <article class="note hand"><time datetime="2026-12-06">6 Dec</time>First coaster done in one evening. Five more to go, each with its own border colour.</article>
+    </div>
+
+    <div class="shelf">
+      <p><strong>On the yarn shelf this week.</strong> Hover a ball to give it a spin.</p>
+      <div class="skeins">
+        <div class="skein" style="--c:#d81b67"><i></i>Lily</div>
+        <div class="skein" style="--c:#f08fb4"><i></i>Petal</div>
+        <div class="skein" style="--c:#f7d95c"><i></i>Butter</div>
+        <div class="skein" style="--c:#3b2417"><i></i>Espresso</div>
+        <div class="skein" style="--c:#c9a47a"><i></i>Latte</div>
+        <div class="skein" style="--c:#6fb3a8"><i></i>Sea glass</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="order" style="padding-top:0">
+  <div class="wrap cta">
+    <div>
+      <h2>Want something made for you?</h2>
+      <p>Bags, scarves, coasters, or an idea you can only half describe. Send a message with a reference photo or the colours you have in mind, and we will work the rest out together.</p>
+      <a class="big-link" href="mailto:hello@example.com?subject=Custom%20crochet%20order">Start a custom order</a>
+    </div>
+    <ol class="steps">
+      <li><span>Send a photo or describe what you would like.</span></li>
+      <li><span>We pick yarn and colours. I send a swatch photo.</span></li>
+      <li><span>I crochet it and share progress photos along the way.</span></li>
+      <li><span>It arrives folded and tied with a ribbon.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<div class="wrap"><footer>
+  <span>© 2026 Twisted with Love. Every stitch made by hand.</span>
+  <span class="hand">see you next row ♥</span>
+</footer></div>
+
+<dialog id="zoom">
+  <img alt="">
+  <form method="dialog"><span class="hand" id="zoomcap"></span><button>Close</button></form>
+</dialog>
+
+<script>
+// yarn strand unwinds with scroll
+const strand = document.querySelector('#strand path');
+function unwind() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  strand.style.strokeDashoffset = 1 - Math.min(1, 0.06 + (max > 0 ? scrollY / max : 1));
+}
+addEventListener('scroll', unwind, { passive: true }); unwind();
+
+// pieces fade and slide up as they scroll into view
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.head, .piece, .note, .shelf, .cta > *').forEach((el, i) => {
+    if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave as is
+    el.classList.add('reveal'); el.style.transitionDelay = (i % 2) * 90 + 'ms';
+    io.observe(el);
+  });
+}
+
+// lightbox
+const dlg = document.getElementById('zoom');
+document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+  const img = b.querySelector('img');
+  dlg.querySelector('img').src = img.src;
+  dlg.querySelector('img').alt = img.alt;
+  document.getElementById('zoomcap').textContent = b.querySelector('figcaption').textContent;
+  dlg.showModal();
+}));
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+// a loose thread follows the pointer
+if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const c = document.getElementById('trail'), ctx = c.getContext('2d');
+  const pts = Array.from({ length: 26 }, () => ({ x: -99, y: -99 }));
+  let mx = -99, my = -99, live = false;
+  const size = () => { c.width = innerWidth; c.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (!live) { pts.forEach(p => { p.x = mx; p.y = my; }); live = true; }
+  });
+  (function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (live) {
+      pts[0].x = mx; pts[0].y = my;
+      for (let i = 1; i < pts.length; i++) {
+        pts[i].x += (pts[i - 1].x - pts[i].x) * 0.32;
+        pts[i].y += (pts[i - 1].y - pts[i].y) * 0.32 + 0.6; // slight droop
+      }
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.strokeStyle = '#d81b67'; ctx.lineWidth = 3; ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  })();
+}
+</script>
+</body>
+</html>
