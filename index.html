@@ -10,7 +10,8 @@
 <style>
 :root {
   /* Layout idea: a maker's worktable. Photos lie pinned and taped at angles,
-     notes are handwritten, and one strand of yarn unwinds down the page as you scroll. */
+     and loose strands of yarn drift behind everything, bending away from the pointer.
+     Visitors can pull a different ball of yarn and the whole page is re-threaded in it. */
   --blush: #fcebe4;      /* table surface */
   --paper: #fffaf3;      /* notes, photo borders */
   --mocha: #3b2417;      /* ink + dark sections (the scarf) */
@@ -41,11 +42,11 @@ section { padding: clamp(56px, 9vw, 120px) 0; position: relative; }
 /* yarn strand that unwinds with scroll */
 #strand { position: fixed; left: 6px; top: 0; height: 100%; width: 44px; z-index: 5; pointer-events: none; }
 #strand path { fill: none; stroke: var(--magenta); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-#trail { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+#yarnfield { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 @media (max-width: 800px) { #strand { display: none; } }
 
 /* nav */
-header { position: sticky; top: 0; z-index: 20; background: var(--blush); box-shadow: 0 0 0 100vmax var(--blush), 0 2px 0 100vmax rgba(59,36,23,.12); clip-path: inset(0 -100vmax -4px); }
+header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--blush) 78%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 2px dashed color-mix(in srgb, var(--mocha) 25%, transparent); }
 nav { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; justify-content: space-between; padding: 12px 0; }
 .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 10px; }
 .ball { width: 30px; height: 30px; border-radius: 50%; background:
@@ -61,6 +62,11 @@ nav ul a:hover { background: var(--butter); border-color: var(--mocha); transfor
 .hero { padding-top: clamp(28px, 5vw, 60px); }
 .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
 h1 { font-size: clamp(3.4rem, 11vw, 8.5rem); font-weight: 800; letter-spacing: -0.05em; line-height: .86; }
+h1 > span { display: inline-block; animation: rise .9s cubic-bezier(.2,1.3,.4,1) both; }
+h1 > span:nth-child(2) { animation-delay: .12s; } h1 > span:nth-child(3) { animation-delay: .24s; }
+@keyframes rise { from { opacity: 0; transform: translateY(.35em) rotate(4deg); } }
+/* running stitch under the last word */
+h1 .u { padding-bottom: .06em; background: repeating-linear-gradient(90deg, var(--butter) 0 .2em, transparent .2em .34em) 0 100% / 100% .085em no-repeat; }
 h1 em { font-style: normal; color: var(--magenta); display: inline-block; transform: rotate(-4deg); font-family: var(--font-hand); font-weight: 700; letter-spacing: -0.02em; font-size: 1.12em; }
 .lede { max-width: 46ch; margin: 26px 0 0; font-size: 1.12rem; }
 .status { display: inline-flex; align-items: center; gap: 10px; background: var(--paper); border: 2px solid var(--mocha); border-radius: 999px; padding: 6px 16px 6px 12px; margin-bottom: 26px; font-weight: 500; font-size: .95rem; box-shadow: 3px 3px 0 var(--mocha); }
@@ -75,7 +81,10 @@ h1 em { font-style: normal; color: var(--magenta); display: inline-block; transf
 .collage .photo.a { position: absolute; width: 68%; right: 0; top: 0; transform: rotate(4deg); }
 .collage .photo.a figcaption { text-align: right; left: 40%; }
 .collage .sticker { bottom: -4%; }
-.coaster { position: absolute; left: 0; bottom: 0; width: 46%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; z-index: 2; box-shadow: 0 14px 30px -10px rgba(59,36,23,.6); animation: roll 60s linear infinite; }
+.spin { position: absolute; left: -5%; bottom: -5%; width: 58%; aspect-ratio: 1; z-index: 2; }
+.spin svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: roll 40s linear infinite reverse; }
+.spin text { font-family: var(--font-display); font-weight: 600; font-size: 15.5px; letter-spacing: .12em; fill: var(--mocha); }
+.coaster { position: absolute; inset: 12%; border-radius: 50%; overflow: hidden; box-shadow: 0 14px 30px -10px rgba(59,36,23,.6); animation: roll 60s linear infinite; }
 .coaster img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transform: scale(1.17); }
 .sticker { position: absolute; right: -6px; bottom: 6%; z-index: 4; background: var(--butter); border: 2px solid var(--mocha); padding: 8px 14px; transform: rotate(-7deg); box-shadow: 3px 3px 0 var(--mocha); }
 
@@ -95,11 +104,11 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 .reveal.in { opacity: 1; translate: 0 0; }
 
 /* scalloped edge, borrowed from the coaster */
-.scallop { height: 22px; background: radial-gradient(circle at 22px 0, var(--blush) 21px, transparent 22px) repeat-x; background-size: 44px 22px; background-color: var(--mocha); }
-.scallop.up { background-image: radial-gradient(circle at 22px 22px, var(--blush) 21px, transparent 22px); }
+.scallop { --m: radial-gradient(circle at 22px 0, transparent 21px, #000 22px); height: 22px; background: color-mix(in srgb, var(--mocha) 95%, transparent); -webkit-mask: var(--m) 0 0 / 44px 22px repeat-x; mask: var(--m) 0 0 / 44px 22px repeat-x; }
+.scallop.up { --m: radial-gradient(circle at 22px 22px, transparent 21px, #000 22px); }
 
 /* finished */
-.dark { background: var(--mocha); color: var(--paper); }
+.dark { background: color-mix(in srgb, var(--mocha) 95%, transparent); color: var(--paper); }
 .dark h2 { color: var(--butter); }
 .gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
 #finished .wrap { max-width: 1340px; }
@@ -118,28 +127,22 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 .p5 { grid-column: 1 / span 6; margin-top: -30px; } .p5 .photo { transform: rotate(2.5deg); }
 .p6 { grid-column: 7 / span 6; margin-top: 60px; } .p6 .photo { transform: rotate(-3deg); }
 .p7 { grid-column: 4 / span 6; margin-top: 40px; } .p7 .photo { transform: rotate(1.5deg); }
-.p5 .photo::before { background: rgba(216,27,103,.7); }
-.p3 .photo::before, .p2 .photo::before { background: rgba(216,27,103,.7); transform: rotate(4deg); }
+.p5 .photo::before { background: color-mix(in srgb, var(--magenta) 70%, transparent); }
+.p3 .photo::before, .p2 .photo::before { background: color-mix(in srgb, var(--magenta) 70%, transparent); transform: rotate(4deg); }
 
-/* journal */
-.notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
-.note { padding: 20px 18px 24px; box-shadow: 0 10px 18px -10px rgba(59,36,23,.5); position: relative; }
-.note time { font-family: var(--font-body); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 8px; opacity: .75; }
-.note:nth-child(1) { background: var(--butter); transform: rotate(-2deg); }
-.note:nth-child(2) { background: var(--paper); transform: rotate(1.5deg) translateY(18px); }
-.note:nth-child(3) { background: #ffb7cf; transform: rotate(-1deg); }
-.note:nth-child(4) { background: #cfe8d9; transform: rotate(2.5deg) translateY(26px); }
-.note::before { content: ""; position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--magenta); border: 2px solid var(--mocha); box-shadow: 2px 3px 0 rgba(59,36,23,.3); }
+/* choose your yarn */
+.yarn { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+.yarn p { max-width: 40ch; }
+.skeins { display: flex; flex-wrap: wrap; gap: clamp(12px, 2.4vw, 26px); justify-content: center; }
+.skein { display: grid; justify-items: center; gap: 8px; font-size: .85rem; background: none; border: 0; box-shadow: none; padding: 6px; border-radius: 18px; color: var(--mocha); }
+.skein:hover { background: none; color: var(--mocha); transform: none; box-shadow: none; }
+.skein i { width: clamp(64px, 9vw, 104px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--mocha); box-shadow: 4px 5px 0 var(--mocha); background:
+  repeating-linear-gradient(40deg, transparent 0 6px, rgba(255,255,255,.4) 6px 7.5px),
+  repeating-linear-gradient(-55deg, transparent 0 7px, rgba(0,0,0,.2) 7px 8.5px), var(--c); transition: transform .6s cubic-bezier(.3,1.5,.5,1); }
+.skein:hover i { transform: rotate(200deg) scale(1.08); }
+.skein[aria-pressed="true"] i { transform: translateY(-10px) scale(1.12); outline: 3px dashed var(--mocha); outline-offset: 5px; }
+.skein:nth-child(even) { margin-top: 26px; }
 
-/* yarn shelf */
-.shelf { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 70px; padding: 26px; border: 2px dashed var(--mocha); border-radius: 22px; align-items: center; }
-.shelf > p { flex: 1 1 220px; margin: 0; }
-.skeins { display: flex; flex-wrap: wrap; gap: 14px; }
-.skein { display: grid; justify-items: center; gap: 6px; font-size: .8rem; font-weight: 700; }
-.skein i { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--mocha); background:
-  repeating-linear-gradient(40deg, transparent 0 5px, rgba(255,255,255,.4) 5px 6px),
-  repeating-linear-gradient(-55deg, transparent 0 6px, rgba(0,0,0,.2) 6px 7px), var(--c); transition: transform .5s; }
-.skein:hover i { transform: rotate(200deg) scale(1.1); }
 
 /* contact */
 .cta { text-align: left; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
@@ -149,6 +152,8 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 .steps { list-style: none; padding: 22px; margin: 0; background: var(--paper); border: 2px solid var(--mocha); border-radius: 18px; transform: rotate(1.5deg); counter-reset: s; display: grid; gap: 10px; }
 .steps li { counter-increment: s; display: flex; gap: 12px; }
 .steps li::before { content: counter(s); flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--butter); border: 2px solid var(--mocha); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+.outro { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 13.5vw, 12rem); line-height: .85; letter-spacing: -0.05em; margin: 0; padding-top: 20px; color: transparent; -webkit-text-stroke: 2px var(--mocha); text-wrap: balance; }
+.outro b { color: var(--magenta); -webkit-text-stroke: 0; font-family: var(--font-hand); letter-spacing: -0.02em; display: inline-block; transform: rotate(-3deg); }
 footer { padding: 26px 0 40px; font-size: .9rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 
 /* lightbox */
@@ -158,15 +163,12 @@ dialog img { max-height: 80vh; width: auto; margin: 0 auto; }
 dialog form { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; }
 
 @media (max-width: 900px) {
-  .hero-grid, .cta { grid-template-columns: 1fr; }
-  .notes { grid-template-columns: 1fr 1fr; }
+  .hero-grid, .cta, .yarn { grid-template-columns: 1fr; }
   .piece { grid-column: 1 / -1 !important; margin-top: 0 !important; }
 }
-@media (max-width: 480px) { .notes { grid-template-columns: 1fr; } .note:nth-child(n) { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
-  #trail { display: none; }
 }
 </style>
 </head>
@@ -175,25 +177,25 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 <svg id="strand" viewBox="0 0 44 1000" preserveAspectRatio="none" aria-hidden="true">
   <path pathLength="1" d="M22 0 C 44 60, 0 110, 22 170 S 44 280, 22 340 S 0 450, 22 510 S 44 620, 22 680 S 0 790, 22 850 S 40 950, 22 1000"/>
 </svg>
-<canvas id="trail" aria-hidden="true"></canvas>
+<canvas id="yarnfield" aria-hidden="true"></canvas>
 
-<header class="wrap">
+<header><div class="wrap">
   <nav aria-label="Main">
     <a class="logo" href="#top"><span class="ball"></span>Twisted with Love</a>
     <ul>
       <li><a href="#finished">Finished pieces</a></li>
-      <li><a href="#journal">Studio notes</a></li>
+      <li><a href="#yarn">Choose your yarn</a></li>
       <li><a href="#order">Order something</a></li>
     </ul>
   </nav>
-</header>
+</div></header>
 
 <main id="top">
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
       <div class="status"><span class="dot"></span>Studio is open · taking custom orders</div>
-      <h1>Twisted <em>with</em> love</h1>
+      <h1><span>Twisted</span> <span><em>with</em></span> <span class="u">love</span></h1>
       <p class="lede">Handmade crochet, one loop at a time. Come in, mind the yarn on the floor. Some things here are finished and wrapped. Others are still half a ball of wool and a good idea.</p>
     </div>
     <div class="collage">
@@ -201,7 +203,13 @@ dialog form { display: flex; justify-content: space-between; align-items: center
         <img src="photos/studio-lily-bag.jpg" alt="Crochet shoulder bag shaped like a pink lily, with ruffled magenta petal edges and a yellow centre">
         <figcaption>the lily bag, fresh off the hook</figcaption>
       </figure>
-      <div class="coaster"><img src="photos/studio-coaster.jpg" alt="Round pink crochet coaster with a scalloped red border"></div>
+      <div class="spin">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="ring" d="M100 100 m-89 0 a89 89 0 1 1 178 0 a89 89 0 1 1 -178 0"/></defs>
+          <text><textPath href="#ring" textLength="552">ONE LOOP AT A TIME ✕ NO TWO ALIKE ✕ ONE LOOP AT A TIME ✕ NO TWO ALIKE ✕</textPath></text>
+        </svg>
+        <div class="coaster"><img src="photos/studio-coaster.jpg" alt="Round pink crochet coaster with a scalloped red border"></div>
+      </div>
       <div class="sticker hand">made by hand,<br>mistakes &amp; all</div>
     </div>
   </div>
@@ -296,29 +304,18 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 </section>
 <div class="scallop up"></div>
 
-<section id="journal">
-  <div class="wrap">
-    <div class="head">
-      <h2>Studio notes</h2>
-      <p>Short updates from the worktable, pinned up as they happen.</p>
+<section id="yarn">
+  <div class="wrap yarn">
+    <div>
+      <h2>Choose your yarn</h2>
+      <p>Tap a ball and the whole studio is re-threaded in that colour. Found one you like? Mention it when you order.</p>
     </div>
-    <div class="notes">
-      <article class="note hand"><time datetime="2026-12-27">27 Dec</time>Tote is past the halfway row. Moss stitch eats yarn faster than I planned, so a fourth ball is on order.</article>
-      <article class="note hand"><time datetime="2026-12-21">21 Dec</time>Mocha scarf wrapped and handed over. Yellow ribbon was the right call.</article>
-      <article class="note hand"><time datetime="2026-12-14">14 Dec</time>Frogged the lily bag strap twice. Third try sits flat on the shoulder. Worth it.</article>
-      <article class="note hand"><time datetime="2026-12-06">6 Dec</time>First coaster done in one evening. Five more to go, each with its own border colour.</article>
-    </div>
-
-    <div class="shelf">
-      <p><strong>On the yarn shelf this week.</strong> Hover a ball to give it a spin.</p>
-      <div class="skeins">
-        <div class="skein" style="--c:#d81b67"><i></i>Lily</div>
-        <div class="skein" style="--c:#f08fb4"><i></i>Petal</div>
-        <div class="skein" style="--c:#f7d95c"><i></i>Butter</div>
-        <div class="skein" style="--c:#3b2417"><i></i>Espresso</div>
-        <div class="skein" style="--c:#c9a47a"><i></i>Latte</div>
-        <div class="skein" style="--c:#6fb3a8"><i></i>Sea glass</div>
-      </div>
+    <div class="skeins" role="group" aria-label="Accent colour">
+      <button type="button" class="skein" data-c="#d81b67" style="--c:#d81b67" aria-pressed="true"><i></i>Lily</button>
+      <button type="button" class="skein" data-c="#d6402b" style="--c:#d6402b" aria-pressed="false"><i></i>Red lily</button>
+      <button type="button" class="skein" data-c="#2c8c7f" style="--c:#2c8c7f" aria-pressed="false"><i></i>Sea glass</button>
+      <button type="button" class="skein" data-c="#7a45a8" style="--c:#7a45a8" aria-pressed="false"><i></i>Plum</button>
+      <button type="button" class="skein" data-c="#4f6fb0" style="--c:#4f6fb0" aria-pressed="false"><i></i>Denim</button>
     </div>
   </div>
 </section>
@@ -340,9 +337,11 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 </section>
 </main>
 
-<div class="wrap"><footer>
+<div class="wrap">
+<p class="outro" aria-hidden="true">see you <b>next</b> row</p>
+<footer>
   <span>© 2026 Twisted with Love. Every stitch made by hand.</span>
-  <span class="hand">see you next row ♥</span>
+  <span class="hand">twisted with love ♥</span>
 </footer></div>
 
 <dialog id="zoom">
@@ -364,7 +363,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.head, .piece, .note, .shelf, .cta > *').forEach((el, i) => {
+  document.querySelectorAll('.head, .piece, .yarn > *, .cta > *, .outro').forEach((el, i) => {
     if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave as is
     el.classList.add('reveal'); el.style.transitionDelay = (i % 2) * 90 + 'ms';
     io.observe(el);
@@ -382,33 +381,67 @@ document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click'
 }));
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
-// a loose thread follows the pointer
-if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const c = document.getElementById('trail'), ctx = c.getContext('2d');
-  const pts = Array.from({ length: 26 }, () => ({ x: -99, y: -99 }));
-  let mx = -99, my = -99, live = false;
-  const size = () => { c.width = innerWidth; c.height = innerHeight; };
-  size(); addEventListener('resize', size);
-  addEventListener('pointermove', e => {
-    mx = e.clientX; my = e.clientY;
-    if (!live) { pts.forEach(p => { p.x = mx; p.y = my; }); live = true; }
-  });
-  (function draw() {
-    ctx.clearRect(0, 0, c.width, c.height);
-    if (live) {
-      pts[0].x = mx; pts[0].y = my;
-      for (let i = 1; i < pts.length; i++) {
-        pts[i].x += (pts[i - 1].x - pts[i].x) * 0.32;
-        pts[i].y += (pts[i - 1].y - pts[i].y) * 0.32 + 0.6; // slight droop
-      }
-      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.strokeStyle = '#d81b67'; ctx.lineWidth = 3; ctx.lineCap = ctx.lineJoin = 'round';
-      ctx.stroke();
-    }
-    requestAnimationFrame(draw);
-  })();
+// choose your yarn: re-thread the page in another colour
+const root = document.documentElement, skeins = [...document.querySelectorAll('.skein')];
+let accent = '#d81b67';
+function thread(c) {
+  if (!skeins.some(b => b.dataset.c === c)) return;
+  accent = c; root.style.setProperty('--magenta', c);
+  skeins.forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c));
+  try { localStorage.setItem('twl-yarn', c); } catch (e) {}
 }
+skeins.forEach(b => b.addEventListener('click', () => thread(b.dataset.c)));
+try { thread(localStorage.getItem('twl-yarn')); } catch (e) {}
+
+// live background: loose strands of yarn drifting behind the page
+(function () {
+  const c = document.getElementById('yarnfield'), ctx = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const strands = [ // y (share of height), wave height, wavelengths, speed, colour, width, scroll drift
+    { y: .10, a: 46, f1: .0042, f2: .011, v: .22, col: 'accent', o: .34, w: 7, par: .10 },
+    { y: .24, a: 34, f1: .0031, f2: .014, v: -.16, col: '#c9a47a', o: .50, w: 6, par: .22 },
+    { y: .38, a: 58, f1: .0025, f2: .009, v: .13, col: '#f7d95c', o: .70, w: 9, par: .06 },
+    { y: .52, a: 40, f1: .0048, f2: .013, v: -.2, col: '#f08fb4', o: .45, w: 6, par: .30 },
+    { y: .66, a: 52, f1: .0036, f2: .008, v: .17, col: 'accent', o: .22, w: 11, par: .15 },
+    { y: .80, a: 36, f1: .0029, f2: .012, v: -.12, col: '#6fb3a8', o: .40, w: 6, par: .26 },
+    { y: .93, a: 44, f1: .0040, f2: .010, v: .19, col: '#c9a47a', o: .38, w: 8, par: .09 },
+  ];
+  strands.forEach((s, i) => { s.ph = i * 1.7; });
+  let W = 0, H = 0, mx = -999, my = -999, tx = -999, ty = -999;
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (still) draw(0);
+  }
+  addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; });
+  document.addEventListener('pointerleave', () => { tx = ty = -999; });
+  function draw(ms) {
+    const t = ms / 1000;
+    mx += (tx - mx) * .12; my += (ty - my) * .12;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    const span = H + 240;
+    for (const s of strands) {
+      const base = ((((s.y * span - scrollY * s.par) % span) + span) % span) - 120;
+      ctx.beginPath();
+      for (let x = -30; x <= W + 30; x += 12) {
+        let y = base + Math.sin(x * s.f1 + t * s.v + s.ph) * s.a + Math.sin(x * s.f2 - t * s.v * 1.7 + s.ph * 2) * s.a * .35;
+        const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
+        if (d2 < 32400) { const k = 1 - Math.sqrt(d2) / 180; y += (dy < 0 ? -1 : 1) * k * k * 70; } // bend away from the pointer
+        x === -30 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.globalAlpha = s.o; ctx.strokeStyle = s.col === 'accent' ? accent : s.col;
+      ctx.lineWidth = s.w; ctx.setLineDash([]); ctx.stroke();
+      // the twist of the ply, sliding along the strand
+      ctx.globalAlpha = s.o * .9; ctx.strokeStyle = '#fffaf3'; ctx.lineWidth = s.w * .38;
+      ctx.setLineDash([s.w * 1.1, s.w * 1.5]); ctx.lineDashOffset = -t * 26 * Math.sign(s.v); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (!still) requestAnimationFrame(draw);
+  }
+  size(); addEventListener('resize', size);
+  if (still) addEventListener('scroll', () => draw(0), { passive: true }); else requestAnimationFrame(draw);
+})();
 </script>
 </body>
 </html>
