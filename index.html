@@ -183,10 +183,13 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 .game { background: var(--paper); border: 2px solid var(--mocha); border-radius: 22px; box-shadow: 7px 7px 0 var(--mocha); padding: clamp(12px, 2vw, 20px); display: grid; gap: 14px; max-width: 860px; margin: 0 auto; }
 .hud { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; justify-content: space-between; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hud span b { font-family: var(--font-display); font-size: 1.5rem; margin-left: 4px; }
-#catch { width: 100%; height: 340px; display: block; border-radius: 14px; background: var(--blush); border: 2px dashed color-mix(in srgb, var(--mocha) 35%, transparent); touch-action: none; cursor: grab; }
+#catch { width: 100%; height: 340px; -webkit-user-select: none; user-select: none; display: block; border-radius: 14px; background: var(--blush); border: 2px dashed color-mix(in srgb, var(--mocha) 35%, transparent); touch-action: none; cursor: grab; }
 #scarf { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 2px solid var(--mocha); background: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--mocha) 10%, transparent) 9px 10px); }
 #scarf i { flex: 0 0 2.5%; background: var(--c); border-right: 1px solid rgba(0,0,0,.15); }
 .game small { font-size: .88rem; }
+.pads { display: none; gap: 12px; }
+.pads button { flex: 1; height: 58px; font-size: 1.5rem; touch-action: none; -webkit-user-select: none; user-select: none; }
+@media (pointer: coarse) { #catch { height: min(56vh, 460px); } .pads { display: flex; } }
 
 /* contact */
 .cta { text-align: left; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
@@ -213,6 +216,13 @@ dialog form { display: flex; justify-content: space-between; align-items: center
   .stage.js .piece .photo, .stage.js .piece .info, .stage.js .side { grid-column: 1; grid-row: auto; }
   .piece .photo img { height: min(46vh, 420px); }
   .piece .info { min-height: 0; }
+}
+@media (max-width: 600px) {
+  nav { gap: 2px 12px; padding: 8px 0; }
+  .logo { font-size: 1.05rem; } .ball { width: 24px; height: 24px; }
+  nav ul { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  nav ul a { white-space: nowrap; padding: 3px 10px; font-size: .9rem; }
+  html { scroll-padding-top: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -389,16 +399,18 @@ dialog form { display: flex; justify-content: space-between; align-items: center
   <div class="wrap">
     <div class="head">
       <h2>Catch the yarn</h2>
-      <p>Thirty seconds. Every ball you catch adds a row to the scarf. Dodge the scissors, they snip three rows off.</p>
+      <p>Thirty seconds to knit the longest scarf. Catch yarn for rows, grab the golden ball for three, sip the tea to slow time, and dodge the scissors.</p>
     </div>
     <div class="game">
       <div class="hud">
         <span>Rows<b id="g-rows">0</b></span>
+        <span>Streak<b id="g-streak">0</b></span>
         <span>Time<b id="g-time">30</b></span>
         <span>Best<b id="g-best">0</b></span>
         <button type="button" id="g-start">Start</button>
       </div>
-      <canvas id="catch" aria-label="Catch the yarn game. Move the basket with the mouse, a finger, or the left and right arrow keys."></canvas>
+      <canvas id="catch" aria-label="Catch the yarn game. Move the basket with the mouse, by dragging a finger, with the on-screen arrows, or with the left and right arrow keys."></canvas>
+      <div class="pads"><button type="button" id="g-left" aria-label="Move basket left">←</button><button type="button" id="g-right" aria-label="Move basket right">→</button></div>
       <div id="scarf" aria-hidden="true"></div>
       <small id="g-msg" aria-live="polite">Move the basket with your mouse, your finger, or the arrow keys.</small>
     </div>
@@ -518,83 +530,148 @@ try { thread(localStorage.getItem('twl-yarn')); } catch (e) {}
   const cv = document.getElementById('catch'), g = cv.getContext('2d');
   const $ = id => document.getElementById(id);
   const scarf = $('scarf'), btn = $('g-start'), msg = $('g-msg');
-  const COLS = ['#d81b67', '#f08fb4', '#f7d95c', '#c9a47a', '#6fb3a8', '#7a45a8', '#4f6fb0'];
-  const H = 340, BW = 96;
-  let W = 600, bx = 300, tx = 300, items = [], rows = 0, left = 30, on = false, last = 0, spawn = 0, flash = 0, keys = 0;
+  const COLS = ['#d81b67', '#f08fb4', '#c9a47a', '#6fb3a8', '#7a45a8', '#4f6fb0', '#d6402b'];
+  const GOLD = '#f7d95c', INK = '#3b2417';
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const HELP = 'Yarn +1 \u00b7 golden yarn +3 \u00b7 tea slows everything down \u00b7 scissors snip 3 rows \u00b7 5 catches in a row earn a bonus row.';
+  let W = 600, H = 340, BW = 96, bx = 300, tx = 300, items = [], pops = [], stack = [];
+  let rows = 0, streak = 0, left = 30, on = false, last = 0, spawn = 0, flash = 0, shake = 0, slow = 0, keys = 0, clock = 0;
   let best = 0; try { best = +localStorage.getItem('twl-best') || 0; } catch (e) {}
-  $('g-best').textContent = best;
+  $('g-best').textContent = best; msg.textContent = HELP;
+
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
-    W = cv.clientWidth; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-    if (!on) paint();
+    W = cv.clientWidth; H = cv.clientHeight; BW = Math.max(96, Math.min(150, W * .27)); // wider basket on narrow screens
+    cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    tx = Math.max(BW / 2, Math.min(W - BW / 2, tx)); if (!on) { bx = tx = W / 2; paint(); }
   }
-  function ball(x, y, r, c) {
-    g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2;
-    for (const k of [-.5, 0, .5]) { g.beginPath(); g.ellipse(x, y, r * .95, r * (.35 + Math.abs(k) * .5), k + .6, 0, 7); g.stroke(); }
-    g.strokeStyle = '#3b2417'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  function ball(x, y, r, c, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot || 0);
+    g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2;
+    for (const k of [-.5, 0, .5]) { g.beginPath(); g.ellipse(0, 0, r * .95, r * (.35 + Math.abs(k) * .5), k + .6, 0, 7); g.stroke(); }
+    g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+    g.restore();
+  }
+  function glyph(ch, x, y, px, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot || 0);
+    g.font = px + 'px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText(ch, 0, 0);
+    g.restore();
   }
   function paint() {
     g.clearRect(0, 0, W, H);
+    g.save();
+    if (shake > 0) g.translate((Math.random() - .5) * 10, (Math.random() - .5) * 6);
+    if (slow > 0) { g.fillStyle = 'rgba(247,217,92,.16)'; g.fillRect(0, 0, W, H); }
     for (const it of items) {
-      if (it.snip) { g.font = '34px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#3b2417'; g.fillText('\u2702', it.x, it.y); }
-      else ball(it.x, it.y, it.r, it.c);
+      if (it.type === 'snip') { glyph('\u2702', it.x, it.y, 36, Math.sin(clock * 6 + it.ph) * .35 - 1.57); continue; }
+      if (it.type === 'tea') { glyph('\u2615', it.x, it.y, 32, Math.sin(clock * 3 + it.ph) * .2); continue; }
+      // the loose end of the ball trails behind it
+      g.strokeStyle = it.c; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(it.x, it.y - it.r);
+      for (let k = 1; k <= 5; k++) g.lineTo(it.x + Math.sin(clock * 5 + it.ph + k * .9) * (3 + k * 1.6), it.y - it.r - k * 9);
+      g.stroke();
+      if (it.type === 'gold') { g.shadowColor = GOLD; g.shadowBlur = 18; }
+      ball(it.x, it.y, it.r, it.c, clock * 2 + it.ph); g.shadowBlur = 0;
+      if (it.type === 'gold') glyph('\u2726', it.x + it.r, it.y - it.r, 16, clock * 3);
     }
-    // basket
-    const y = H - 46;
-    g.fillStyle = flash > 0 ? '#d6402b' : '#3b2417';
-    g.beginPath(); g.moveTo(bx - BW / 2, y); g.lineTo(bx + BW / 2, y); g.lineTo(bx + BW / 2 - 12, y + 38); g.lineTo(bx - BW / 2 + 12, y + 38); g.closePath(); g.fill();
+    // basket: leans the way it is moving, and shows what it has caught
+    const y = H - 50;
+    g.save(); g.translate(bx, y); g.rotate(Math.max(-.22, Math.min(.22, (tx - bx) * .006)));
+    stack.forEach((c, i) => ball((i - (stack.length - 1) / 2) * BW * .26, -6, BW * .15, c, i));
+    g.fillStyle = flash > 0 ? '#d6402b' : INK;
+    g.beginPath(); g.moveTo(-BW / 2, 0); g.lineTo(BW / 2, 0); g.lineTo(BW / 2 - 12, 40); g.lineTo(-BW / 2 + 12, 40); g.closePath(); g.fill();
     g.strokeStyle = '#c9a47a'; g.lineWidth = 2;
-    for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(bx - BW / 2 + i * 3, y + i * 9.5); g.lineTo(bx + BW / 2 - i * 3, y + i * 9.5); g.stroke(); }
-    g.strokeStyle = '#3b2417'; g.lineWidth = 4; g.beginPath(); g.ellipse(bx, y, BW / 2, 7, 0, 0, 7); g.stroke();
+    for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(-BW / 2 + i * 3, i * 10); g.lineTo(BW / 2 - i * 3, i * 10); g.stroke(); }
+    g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.ellipse(0, 0, BW / 2, 7, 0, 0, 7); g.stroke();
+    g.restore();
+    for (const p of pops) {
+      g.globalAlpha = Math.min(1, p.life * 2); g.fillStyle = p.c; g.textAlign = 'center';
+      g.font = '800 ' + p.px + 'px "Bricolage Grotesque", sans-serif'; g.fillText(p.txt, p.x, p.y);
+    }
+    g.globalAlpha = 1;
     if (!on) {
-      g.fillStyle = '#3b2417'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = '800 30px "Bricolage Grotesque", sans-serif';
+      g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '800 ' + (W < 420 ? 24 : 30) + 'px "Bricolage Grotesque", sans-serif';
       g.fillText(left <= 0 ? rows + (rows === 1 ? ' row caught' : ' rows caught') : 'Ready when you are', W / 2, H / 2 - 30);
       g.font = '700 22px Gaegu, cursive'; g.fillText(left <= 0 ? 'press Play again' : 'press Start', W / 2, H / 2 + 8);
-      if (left > 0) { ball(W / 2 - 120, 70, 20, COLS[0]); ball(W / 2 + 130, 110, 16, COLS[4]); ball(W / 2 + 40, 60, 13, COLS[2]); }
+      if (left > 0) { ball(W * .22, 70, 20, COLS[0], .4); ball(W * .78, 110, 16, COLS[3], 1); ball(W * .58, 56, 13, GOLD, 2); }
     }
+    g.restore();
   }
   function show() {
-    $('g-rows').textContent = rows; $('g-time').textContent = Math.max(0, Math.ceil(left));
+    $('g-rows').textContent = rows; $('g-time').textContent = Math.max(0, Math.ceil(left)); $('g-streak').textContent = streak;
+  }
+  function pop(x, txt, c, px) { pops.push({ x: Math.max(40, Math.min(W - 40, x)), y: H - 70, txt, c, px: px || 22, life: 1 }); }
+  function knit(n, c) {
+    rows = Math.max(0, rows + n);
+    if (n < 0) { for (let i = 0; i < -n && scarf.lastChild; i++) scarf.lastChild.remove(); return; }
+    for (let i = 0; i < n && scarf.children.length < 40; i++) { const s = document.createElement('i'); s.style.setProperty('--c', c); scarf.append(s); }
   }
   function end() {
-    on = false; items = [];
-    if (rows > best) { best = rows; $('g-best').textContent = best; try { localStorage.setItem('twl-best', best); } catch (e) {} }
-    msg.textContent = rows >= 30 ? 'That is a whole scarf. You are hired.' : rows >= 18 ? 'Nearly a scarf. A very respectable cowl.' : rows >= 8 ? 'A decent start. Call it a headband.' : 'That is a coaster. Coasters are good too.';
+    on = false; items = []; pops = []; slow = shake = 0;
+    const record = rows > best;
+    if (record) { best = rows; $('g-best').textContent = best; try { localStorage.setItem('twl-best', best); } catch (e) {} }
+    msg.textContent = (record ? 'New best! ' : '') + (rows >= 34 ? 'That is a blanket. Please stop, we are out of yarn.' : rows >= 26 ? 'That is a whole scarf. You are hired.' : rows >= 16 ? 'Nearly a scarf. A very respectable cowl.' : rows >= 8 ? 'A decent start. Call it a headband.' : 'That is a coaster. Coasters are good too.');
     btn.textContent = 'Play again'; btn.disabled = false; show(); paint();
   }
   function tick(ms) {
     if (!on) return;
-    const dt = Math.min(.05, (ms - last) / 1000); last = ms;
-    left -= dt; spawn -= dt; flash -= dt;
-    const pace = 1 + (30 - left) / 30; // speeds up towards the end
+    const real = Math.min(.05, (ms - last) / 1000); last = ms;
+    const dt = real * (slow > 0 ? .45 : 1); // tea break slows the fall, not the clock
+    left -= real; clock += real; spawn -= dt; flash -= real; shake -= real; slow -= real;
+    const pace = (1 + (30 - left) / 30 * .7) * (touch ? .8 : 1);
     if (spawn <= 0) {
-      spawn = (.62 + Math.random() * .3) / pace;
-      const snip = Math.random() < .17, r = 13 + Math.random() * 9;
-      items.push({ x: 24 + Math.random() * (W - 48), y: -24, r, snip, c: COLS[Math.random() * COLS.length | 0], v: (150 + Math.random() * 90) * pace });
+      spawn = (.66 + Math.random() * .3) / pace;
+      const roll = Math.random(), type = roll < (touch ? .1 : .14) ? 'snip' : roll < .21 ? 'gold' : roll < .25 ? 'tea' : 'ball';
+      items.push({ type, x: 26 + Math.random() * (W - 52), y: -26, r: type === 'gold' ? 17 : 14 + Math.random() * 8, ph: Math.random() * 6,
+        c: type === 'gold' ? GOLD : COLS[Math.random() * COLS.length | 0], v: H * (.42 + Math.random() * .24) * pace });
     }
-    if (keys) tx = Math.max(BW / 2, Math.min(W - BW / 2, tx + keys * 520 * dt));
-    bx += (tx - bx) * Math.min(1, dt * 18);
+    if (keys) tx = Math.max(BW / 2, Math.min(W - BW / 2, tx + keys * W * .95 * real));
+    bx += (tx - bx) * Math.min(1, real * 20);
+    const top = H - 50;
     for (const it of items) {
       it.y += it.v * dt;
-      if (!it.gone && it.y > H - 52 && it.y < H - 18 && Math.abs(it.x - bx) < BW / 2 + 4) {
+      const reach = BW / 2 + (it.type === 'snip' ? -12 : 10); // kind to yarn, strict with scissors
+      if (it.y + 12 > top && it.y < top + 26 && Math.abs(it.x - bx) < reach) {
         it.gone = true;
-        if (it.snip) { rows = Math.max(0, rows - 3); flash = .3; for (let i = 0; i < 3 && scarf.lastChild; i++) scarf.lastChild.remove(); }
-        else { rows++; if (scarf.children.length < 40) { const s = document.createElement('i'); s.style.setProperty('--c', it.c); scarf.append(s); } }
-      }
+        if (it.type === 'snip') { knit(-3); streak = 0; flash = shake = .35; stack = []; pop(it.x, 'snip! \u22123', '#d6402b', 26); }
+        else if (it.type === 'tea') { slow = 3.5; pop(it.x, 'tea break', INK); }
+        else {
+          const n = it.type === 'gold' ? 3 : 1;
+          knit(n, it.c); streak++; stack.push(it.c); if (stack.length > 3) stack.shift();
+          pop(it.x, '+' + n, it.type === 'gold' ? '#b98a00' : it.c, it.type === 'gold' ? 30 : 22);
+          if (streak % 5 === 0) { knit(1, GOLD); pop(W / 2, streak + ' in a row! +1', INK, 26); pops[pops.length - 1].y = H / 2; }
+        }
+      } else if (it.y > H + 30) { it.gone = true; if (it.type === 'ball' || it.type === 'gold') streak = 0; }
     }
-    items = items.filter(it => !it.gone && it.y < H + 30);
+    items = items.filter(it => !it.gone);
+    for (const p of pops) { p.y -= 46 * real; p.life -= real * 1.1; }
+    pops = pops.filter(p => p.life > 0);
     show(); paint();
     left <= 0 ? end() : requestAnimationFrame(tick);
   }
   btn.addEventListener('click', () => {
-    rows = 0; left = 30; items = []; spawn = .3; scarf.textContent = ''; on = true; btn.disabled = true;
-    msg.textContent = 'Catch the yarn, dodge the scissors.'; tx = bx = W / 2;
-    cv.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    rows = streak = 0; left = 30; clock = 0; items = []; pops = []; stack = []; spawn = .3; slow = 0; scarf.textContent = ''; on = true; btn.disabled = true;
+    msg.textContent = HELP; tx = bx = W / 2;
+    document.querySelector('.game').scrollIntoView({ block: 'center', behavior: 'smooth' });
     last = performance.now(); requestAnimationFrame(tick);
   });
-  cv.addEventListener('pointermove', e => { tx = Math.max(BW / 2, Math.min(W - BW / 2, e.clientX - cv.getBoundingClientRect().left)); if (!on) { bx = tx; paint(); } });
+  // mouse: the basket follows the cursor. finger: drag anywhere and the basket moves with you, so your thumb never hides it.
+  let dragX = null;
+  const clampX = x => Math.max(BW / 2, Math.min(W - BW / 2, x));
+  cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { dragX = e.clientX; cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') tx = clampX(e.clientX - cv.getBoundingClientRect().left);
+    else if (dragX !== null) { tx = clampX(tx + (e.clientX - dragX) * 1.35); dragX = e.clientX; }
+    if (!on) { bx = tx; paint(); }
+  });
+  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { dragX = null; });
+  for (const [id, dir] of [['g-left', -1], ['g-right', 1]]) {
+    const b = $(id);
+    b.addEventListener('pointerdown', e => { keys = dir; b.setPointerCapture(e.pointerId); e.preventDefault(); });
+    for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => { keys = 0; });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
   addEventListener('keydown', e => { if (on && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { keys = e.key === 'ArrowLeft' ? -1 : 1; e.preventDefault(); } });
   addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') keys = 0; });
   addEventListener('resize', size);
