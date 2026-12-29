@@ -114,25 +114,56 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 /* finished */
 .dark { background: color-mix(in srgb, var(--mocha) 95%, transparent); color: var(--paper); }
 .dark h2 { color: var(--butter); }
-.gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
-#finished .wrap { max-width: 1340px; }
-.piece { color: var(--mocha); display: grid; gap: 14px; }
-.piece .photo { cursor: zoom-in; border: 0; width: 100%; display: block; border-radius: 0; text-align: left; font-weight: 400; }
-.piece .info { color: var(--paper); padding: 0 4px; }
-.piece h3 { font-size: 1.6rem; font-weight: 800; color: var(--paper); }
-.piece .info p { margin: 6px 0 0; font-size: .97rem; opacity: .9; max-width: 44ch; }
-.piece dl { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: .85rem; }
+#finished { padding: clamp(20px, 3vw, 40px) 0 clamp(28px, 4vw, 56px); }
+#finished .wrap { max-width: 1280px; }
+#finished .head { margin-bottom: clamp(14px, 2vw, 26px); align-items: center; }
+#finished h2 { font-size: clamp(1.9rem, 4.4vw, 3.4rem); }
+.ctrl { display: flex; align-items: center; gap: 14px; }
+.ctrl output { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: center; }
+.ctrl output small { color: var(--latte); font-size: .7em; }
+.ctrl button { width: 46px; height: 46px; padding: 0; font-size: 1.3rem; line-height: 1; box-shadow: 3px 3px 0 var(--latte); }
+.ctrl button:hover { box-shadow: 4px 4px 0 var(--latte); }
+
+/* the stage: one piece at a time, all seven pegged to one strand of yarn */
+.stage { display: grid; gap: 40px; }
+.piece { color: var(--mocha); display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 4vw, 60px); align-items: center; }
+.stage.js .piece:not(.on) { display: none; }
+.stage.js { grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: 26px clamp(24px, 5vw, 72px); align-items: center; }
+.stage.js .piece.on { display: contents; }
+.stage.js .piece .photo { grid-column: 1; grid-row: 1 / span 2; }
+.stage.js .piece .info { grid-column: 2; grid-row: 1; align-self: end; }
+.stage.js .side { grid-column: 2; grid-row: 2; align-self: start; }
+.piece .photo { cursor: zoom-in; border: 0; display: block; border-radius: 0; text-align: left; font-weight: 400; transform: rotate(-2.5deg); transform-origin: 50% 0; justify-self: center; }
+.piece .photo img { height: min(56vh, 540px); width: auto; max-width: min(100%, 78vw); }
+.stage.js .piece.on .photo { animation: hang .9s cubic-bezier(.3,1.4,.5,1) both; }
+.stage.js .piece.on.back .photo { animation-name: hang-back; }
+@keyframes hang { from { opacity: 0; transform: translateX(60px) rotate(14deg); } 60% { transform: rotate(-6deg); } to { transform: rotate(-2.5deg); } }
+@keyframes hang-back { from { opacity: 0; transform: translateX(-60px) rotate(-16deg); } 60% { transform: rotate(2deg); } to { transform: rotate(-2.5deg); } }
+.piece .info { color: var(--paper); display: grid; gap: 12px; align-content: center; min-height: 12rem; }
+.stage.js .piece.on .info > * { animation: rise .6s cubic-bezier(.2,1,.4,1) both; }
+.stage.js .piece.on .info > :nth-child(2) { animation-delay: .08s; } .stage.js .piece.on .info > :nth-child(3) { animation-delay: .16s; }
+.piece h3 { font-size: clamp(2rem, 4.6vw, 3.6rem); font-weight: 800; letter-spacing: -0.03em; color: var(--butter); }
+.piece .info p { margin: 0; font-size: 1.08rem; max-width: 40ch; }
+.piece dl { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; font-size: .88rem; }
+.piece dl div { border: 1.5px dashed var(--latte); border-radius: 999px; padding: 2px 12px; }
 .piece dt { color: var(--latte); display: inline; font-weight: 700; }
 .piece dd { display: inline; margin: 0 0 0 4px; }
-.p1 { grid-column: 1 / span 6; } .p1 .photo { transform: rotate(-3deg); }
-.p2 { grid-column: 7 / span 6; margin-top: 90px; } .p2 .photo { transform: rotate(2deg); }
-.p3 { grid-column: 1 / span 6; margin-top: -30px; } .p3 .photo { transform: rotate(3deg); }
-.p4 { grid-column: 7 / span 6; margin-top: 60px; } .p4 .photo { transform: rotate(-2deg); }
-.p5 { grid-column: 1 / span 6; margin-top: -30px; } .p5 .photo { transform: rotate(2.5deg); }
-.p6 { grid-column: 7 / span 6; margin-top: 60px; } .p6 .photo { transform: rotate(-3deg); }
-.p7 { grid-column: 4 / span 6; margin-top: 40px; } .p7 .photo { transform: rotate(1.5deg); }
-.p5 .photo::before { background: color-mix(in srgb, var(--magenta) 70%, transparent); }
-.p3 .photo::before, .p2 .photo::before { background: color-mix(in srgb, var(--magenta) 70%, transparent); transform: rotate(4deg); }
+
+/* the line: thumbnails hanging from a strand, pegged */
+.line { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(6px, 1.4vw, 18px); padding-top: 14px; max-width: 760px; }
+.line::before { content: ""; position: absolute; left: -2%; right: -2%; top: 8px; height: 14px; border-top: 4px solid var(--magenta); border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform: scaleY(-1); }
+.line button { position: relative; padding: 4px 4px 12px; background: var(--paper); border: 0; border-radius: 0; box-shadow: 0 8px 14px -6px rgba(0,0,0,.6); transform-origin: 50% 0; transform: rotate(var(--r)) translateY(var(--drop)); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .3s; opacity: .62; }
+.line button::before { content: ""; position: absolute; top: -9px; left: 50%; width: 9px; height: 20px; margin-left: -4.5px; background: var(--butter); border: 1.5px solid var(--mocha); border-radius: 2px; z-index: 1; }
+.line button img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+.line button:hover { background: var(--paper); opacity: 1; box-shadow: 0 8px 14px -6px rgba(0,0,0,.6); transform: rotate(calc(var(--r) * -1)) translateY(var(--drop)); }
+.line button[aria-current="true"] { opacity: 1; transform: rotate(0deg) translateY(calc(var(--drop) + 6px)) scale(1.14); z-index: 2; outline: 3px solid var(--butter); outline-offset: 0; }
+.line button[aria-current="true"]::before { background: var(--magenta); }
+.timer { height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--paper) 18%, transparent); overflow: hidden; max-width: 760px; }
+.timer i { display: block; height: 100%; width: 0; background: var(--butter); border-radius: 4px; }
+.timer.run i { animation: fill var(--t, 6s) linear both; }
+.stage:hover .timer.run i, .stage:focus-within .timer.run i { animation-play-state: paused; }
+@keyframes fill { to { width: 100%; } }
+.side { display: grid; gap: 34px; }
 
 /* choose your yarn */
 .yarn { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
@@ -177,7 +208,11 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 
 @media (max-width: 900px) {
   .hero-grid, .cta, .yarn { grid-template-columns: 1fr; }
-  .piece { grid-column: 1 / -1 !important; margin-top: 0 !important; }
+  .piece { grid-template-columns: 1fr; }
+  .stage.js { grid-template-columns: 1fr; }
+  .stage.js .piece .photo, .stage.js .piece .info, .stage.js .side { grid-column: 1; grid-row: auto; }
+  .piece .photo img { height: min(46vh, 420px); }
+  .piece .info { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -237,10 +272,14 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 <section id="finished" class="dark">
   <div class="wrap">
     <div class="head">
-      <h2>Finished<br>&amp; fastened off</h2>
-      <p>Ends woven in, blocked and photographed. Tap a photo for a closer look at the stitches.</p>
+      <h2>Finished &amp; fastened off</h2>
+      <div class="ctrl">
+        <button type="button" id="prev" aria-label="Previous piece">←</button>
+        <output id="count" aria-live="polite">1 <small>/ 7</small></output>
+        <button type="button" id="next" aria-label="Next piece">→</button>
+      </div>
     </div>
-    <div class="gallery">
+    <div class="stage" id="stage">
       <article class="piece p1">
         <button type="button" class="photo" data-zoom>
           <img src="photos/studio-lily-bag.jpg" alt="Lily-shaped crochet bag with ruffled magenta petals, beside a small hand mirror">
@@ -317,6 +356,10 @@ dialog form { display: flex; justify-content: space-between; align-items: center
           <dl><div><dt>Made</dt><dd>November 2025</dd></div><div><dt>Colours</dt><dd>black, grey-blue, cream</dd></div></dl>
         </div>
       </article>
+      <div class="side" id="side" hidden>
+        <div class="line" id="line" role="group" aria-label="All finished pieces"></div>
+        <div class="timer" id="timer"><i></i></div>
+      </div>
     </div>
   </div>
 </section>
@@ -405,12 +448,47 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.head, .piece, .yarn > *, .game, .cta > *, .outro').forEach((el, i) => {
+  document.querySelectorAll('.head, .stage, .yarn > *, .game, .cta > *, .outro').forEach((el, i) => {
     if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave as is
     el.classList.add('reveal'); el.style.transitionDelay = (i % 2) * 90 + 'ms';
     io.observe(el);
   });
 }
+
+// finished pieces: one on stage at a time, the rest pegged to a strand of yarn
+(function () {
+  const stage = document.getElementById('stage'), pieces = [...stage.querySelectorAll('.piece')];
+  const line = document.getElementById('line'), timer = document.getElementById('timer'), count = document.getElementById('count');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let at = 0, clock = 0;
+  const pegs = pieces.map((p, i) => {
+    const b = document.createElement('button'), img = p.querySelector('img').cloneNode();
+    b.type = 'button'; img.alt = ''; b.append(img);
+    b.setAttribute('aria-label', p.querySelector('h3').textContent);
+    b.style.setProperty('--r', (i % 2 ? 4 : -4) + (i % 3) + 'deg');
+    b.style.setProperty('--drop', Math.round(Math.sin(i / (pieces.length - 1) * Math.PI) * 12) + 'px'); // follows the sag of the line
+    b.addEventListener('click', () => show(i));
+    line.append(b); return b;
+  });
+  function show(i, auto) {
+    const n = (i + pieces.length) % pieces.length, back = !auto && (i < at);
+    pieces.forEach((p, k) => { p.classList.toggle('on', k === n); p.classList.toggle('back', back); });
+    pegs.forEach((b, k) => b.setAttribute('aria-current', k === n));
+    at = n; count.innerHTML = (n + 1) + ' <small>/ ' + pieces.length + '</small>';
+    if (!still) { // restart the countdown thread
+      timer.classList.remove('run'); void timer.offsetWidth; timer.classList.add('run');
+    }
+  }
+  timer.querySelector('i').addEventListener('animationend', () => { if (!document.getElementById('zoom').open) show(at + 1, true); else show(at, true); });
+  document.getElementById('prev').addEventListener('click', () => show(at - 1));
+  document.getElementById('next').addEventListener('click', () => show(at + 1, true));
+  stage.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1, true); if (e.key === 'ArrowLeft') show(at - 1); });
+  let sx = null; // swipe
+  stage.addEventListener('pointerdown', e => { sx = e.clientX; });
+  stage.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) e.clientX < sx ? show(at + 1, true) : show(at - 1); sx = null; });
+  document.getElementById('side').hidden = false;
+  stage.classList.add('js'); show(0, true);
+})();
 
 // lightbox
 const dlg = document.getElementById('zoom');
