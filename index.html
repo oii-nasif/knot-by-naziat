@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knot by NAZIAT</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Gaegu:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -24,7 +27,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 body {
   margin: 0; background: var(--blush); color: var(--mocha);
   font-family: var(--font-body); font-size: 17px; line-height: 1.6;
@@ -50,10 +53,8 @@ section { padding: clamp(56px, 9vw, 120px) 0; position: relative; }
 header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--blush) 78%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 2px dashed color-mix(in srgb, var(--mocha) 25%, transparent); }
 nav { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; justify-content: space-between; padding: 12px 0; }
 .logo { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-.ball { width: 30px; height: 30px; border-radius: 50%; background:
-  repeating-linear-gradient(35deg, transparent 0 4px, rgba(255,255,255,.45) 4px 5px),
-  repeating-linear-gradient(-50deg, transparent 0 5px, rgba(0,0,0,.18) 5px 6px), var(--magenta);
-  animation: roll 9s linear infinite; }
+.logo svg { height: 68px; width: auto; display: block; }
+.logo .yarn { stroke: var(--magenta); }
 @keyframes roll { to { transform: rotate(360deg); } }
 nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; }
 nav ul a { display: block; text-decoration: none; font-weight: 500; padding: 5px 14px; border-radius: 999px; border: 2px solid transparent; transition: background .2s, border-color .2s, transform .2s; }
@@ -232,10 +233,10 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 }
 @media (max-width: 600px) {
   nav { gap: 2px 12px; padding: 8px 0; }
-  .logo { font-size: 1.05rem; } .ball { width: 24px; height: 24px; }
+  .logo svg { height: 56px; }
   nav ul { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
   nav ul a { white-space: nowrap; padding: 3px 10px; font-size: .9rem; }
-  html { scroll-padding-top: 96px; }
+  html { scroll-padding-top: 124px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -253,7 +254,7 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 
 <header><div class="wrap">
   <nav aria-label="Main">
-    <a class="logo" href="#top"><span class="ball"></span>Knot by NAZIAT</a>
+    <a class="logo" href="#top"><svg role="img" aria-label="Knot by NAZIAT" xmlns="http://www.w3.org/2000/svg" viewBox="0 40 710 424"><path d="M18 306 C70 312 128 190 130 104 C131 62 96 62 94 112 L94 304 C94 236 126 196 158 198 C190 201 180 248 122 250 C160 252 160 306 196 306 C226 306 236 262 238 204 L238 304 C238 240 262 198 296 198 C328 198 328 236 328 262 C328 292 338 306 356 306 C376 306 378 280 380 252 C384 180 490 180 490 252 C490 324 384 324 380 252 C378 214 404 196 436 196 C500 196 548 170 556 92 L556 250 C556 290 574 300 598 300 C630 300 640 318 640 340 L640 372" fill="none" class="yarn" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" /><path d="M516 160 L606 152" fill="none" class="yarn" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" /><path d="M18 306 C70 312 128 190 130 104 C131 62 96 62 94 112 L94 300" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="11 16" opacity=".65"/><path d="M112 232 C124 208 140 197 158 198 C190 201 180 248 122 250 C160 252 160 306 196 306 C226 306 236 262 238 204" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="11 16" opacity=".65"/><path d="M243 262 C250 222 272 198 296 198 C328 198 328 236 328 262 C328 292 338 306 356 306 C370 306 376 292 379 272" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="11 16" opacity=".65"/><path d="M392 214 C416 184 490 190 490 252 C490 316 410 322 387 280" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="11 16" opacity=".65"/><path d="M452 195 C500 192 548 170 556 92 L556 250 C556 290 574 300 598 300 C630 300 640 318 640 340" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="11 16" opacity=".65"/><path d="M522 160 L604 152" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="11 16" opacity=".65"/><defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="-10" y1="0" x2="13" y2="0"><stop offset="0" stop-color="#b87a14"/><stop offset=".5" stop-color="#dfa32c"/><stop offset="1" stop-color="#f3c652"/></linearGradient></defs><g transform="translate(690 360) rotate(90) scale(-1 1) scale(1.45)"><path d="M-9 437 L-9 24 C-9 9 -4 0 3 0 C10 0 14 7 14 15 C14 23 12 29 8 34 C6 30 1 28 -1 32 C-3 38 3 50 9 60 L9 437 A9 8 0 0 1 -9 437Z" fill="url(#gold)"/><path d="M-3.5 70 L-3.5 427" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><rect x="-11" y="240" width="22" height="62" rx="9" fill="#3b2417"/></g><path d="M224.7 452.6Q222.4 452.6 220.7 451.8Q219.0 450.9 217.9 449.1Q216.8 447.4 216.5 444.8H215.6L215.5 452.0H209.4V440.1V418.9H216.8V426.9Q216.8 428.0 216.6 429.3Q216.5 430.5 216.2 431.8Q216.0 433.1 215.7 434.7H216.7Q217.4 432.2 218.4 430.5Q219.5 428.9 221.1 428.0Q222.7 427.2 224.8 427.2Q227.9 427.2 230.1 428.7Q232.3 430.3 233.6 433.2Q234.8 436.0 234.8 440.0Q234.8 443.9 233.6 446.7Q232.4 449.6 230.1 451.1Q227.9 452.6 224.7 452.6ZM222.0 446.7Q223.5 446.7 224.7 445.8Q225.8 445.0 226.4 443.4Q227.0 441.9 227.0 439.8Q227.0 437.7 226.4 436.2Q225.8 434.7 224.8 433.9Q223.7 433.0 222.2 433.0Q221.2 433.0 220.3 433.4Q219.5 433.8 218.8 434.4Q218.2 435.1 217.7 435.9Q217.2 436.7 217.0 437.6Q216.8 438.5 216.8 439.4V440.3Q216.8 441.3 217.1 442.4Q217.3 443.5 218.0 444.5Q218.6 445.4 219.6 446.0Q220.6 446.7 222.0 446.7ZM253.5 460.5Q251.7 460.5 249.8 460.1Q247.8 459.8 246.1 459.2Q244.4 458.6 243.1 457.6L244.9 451.0Q246.5 452.5 248.8 453.2Q251.1 454.0 253.2 454.0Q255.6 454.0 257.2 453.0Q258.8 452.1 259.7 450.1Q260.5 448.2 260.7 445.3L260.9 441.3H259.8Q259.4 444.3 258.3 446.2Q257.3 448.0 255.7 448.9Q254.1 449.8 252.0 449.8Q249.3 449.8 247.5 448.5Q245.7 447.2 244.8 444.5Q243.9 441.8 243.9 437.8V427.7H251.4V435.9Q251.4 440.2 252.2 442.0Q253.1 443.8 254.9 443.8Q255.9 443.8 256.7 443.3Q257.4 442.7 258.0 441.7Q258.5 440.7 258.8 439.2Q259.1 437.8 259.1 436.0V427.7H266.5V445.6Q266.5 448.5 266.0 450.9Q265.5 453.2 264.4 455.0Q263.4 456.8 261.9 458.0Q260.3 459.3 258.2 459.9Q256.1 460.5 253.5 460.5ZM292.7 452.0V421.6H302.3L315.4 442.0H315.9L315.5 421.6H322.7V452.0H314.0L300.0 430.5H299.5L300.0 452.0ZM331.5 452.0 341.8 421.6H352.7L363.0 452.0H354.9L347.6 427.4H346.9L339.6 452.0ZM337.7 446.3V441.3H358.0V446.3ZM370.2 452.0V445.0L385.0 428.4V427.8H370.6V421.6H393.1V429.2L378.8 445.3V445.8H393.7V452.0ZM403.3 452.0V421.6H410.9V452.0ZM419.7 452.0 430.0 421.6H440.9L451.2 452.0H443.1L435.8 427.4H435.1L427.8 452.0ZM425.8 446.3V441.3H446.2V446.3ZM466.4 452.0V421.6H473.9V452.0ZM457.6 427.8V421.6H482.8V427.8Z" fill="#3b2417"/></svg></a>
     <ul>
       <li><a href="#finished">Finished pieces</a></li>
       <li><a href="#yarn">Choose your yarn</a></li>
