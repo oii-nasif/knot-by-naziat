@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Twisted with Love</title>
+<title>Knot by NAZIAT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Gaegu:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -188,9 +188,7 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 #scarf { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 2px solid var(--mocha); background: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--mocha) 10%, transparent) 9px 10px); }
 #scarf i { flex: 0 0 2.5%; background: var(--c); border-right: 1px solid rgba(0,0,0,.15); }
 .game small { font-size: .88rem; }
-.pads { display: none; gap: 12px; }
-.pads button { flex: 1; height: 58px; font-size: 1.5rem; touch-action: none; -webkit-user-select: none; user-select: none; }
-@media (pointer: coarse) { #catch { height: min(56vh, 460px); } .pads { display: flex; } }
+@media (pointer: coarse) { #catch { height: min(56vh, 460px); } }
 
 /* contact */
 .cta { text-align: left; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
@@ -208,6 +206,20 @@ footer { padding: 26px 0 40px; font-size: .9rem; display: flex; flex-wrap: wrap;
 dialog { border: 0; padding: 12px; background: var(--paper); max-width: min(92vw, 720px); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
 dialog::backdrop { background: rgba(59,36,23,.8); }
 dialog img { max-height: 80vh; width: auto; margin: 0 auto; }
+button.big-link { box-shadow: 5px 5px 0 var(--mocha); }
+#soon { width: min(92vw, 480px); max-height: 94dvh; overflow-y: auto; padding: clamp(18px, 5vw, 30px); text-align: center; color: var(--mocha); border: 2px solid var(--mocha); border-radius: 22px; }
+#soon h2 { font-size: clamp(1.8rem, 7vw, 2.5rem); }
+#soon p { margin: 8px 0; line-height: 1.45; }
+#soon > .hand:first-child { color: var(--magenta); margin-top: 0; }
+#square { display: block; width: min(100%, 270px, 38vh); aspect-ratio: 1; margin: 12px auto; }
+.yarns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.yarns button { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid var(--mocha); cursor: pointer; transition: transform .2s; background:
+  repeating-linear-gradient(35deg, transparent 0 5px, rgba(255,255,255,.4) 5px 6px),
+  repeating-linear-gradient(-50deg, transparent 0 6px, rgba(0,0,0,.14) 6px 7px), var(--c); }
+.yarns button:hover { transform: translateY(-3px) rotate(12deg); }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.acts button { font-size: .95rem; padding: 8px 14px; }
+@media (max-width: 480px) { #soon { padding: 16px 14px; } #square { width: min(100%, 250px, 32vh); margin: 8px auto; } .acts { gap: 8px; margin-top: 8px; } .acts button { font-size: .88rem; padding: 8px 11px; } }
 dialog form { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; }
 
 @media (max-width: 900px) {
@@ -241,7 +253,7 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 
 <header><div class="wrap">
   <nav aria-label="Main">
-    <a class="logo" href="#top"><span class="ball"></span>Twisted with Love</a>
+    <a class="logo" href="#top"><span class="ball"></span>Knot by NAZIAT</a>
     <ul>
       <li><a href="#finished">Finished pieces</a></li>
       <li><a href="#yarn">Choose your yarn</a></li>
@@ -255,8 +267,8 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="status"><span class="dot"></span>Studio is open · taking custom orders</div>
-      <h1><span>Twisted</span> <span><em>with</em></span> <span class="u">love</span></h1>
+      <div class="status"><span class="dot"></span>Studio is open · custom orders soon</div>
+      <h1><span>Knot</span> <span><em>by</em></span> <span class="u">NAZIAT</span></h1>
       <p class="lede">Handmade crochet, one loop at a time. Come in, mind the yarn on the floor. Some things here are finished and wrapped. Others are still half a ball of wool and a good idea.</p>
     </div>
     <div class="collage">
@@ -411,8 +423,7 @@ dialog form { display: flex; justify-content: space-between; align-items: center
         <span>Best<b id="g-best">0</b></span>
         <button type="button" id="g-start">Start</button>
       </div>
-      <canvas id="catch" aria-label="Catch the yarn game. Move the basket with the mouse, by dragging a finger, with the on-screen arrows, or with the left and right arrow keys."></canvas>
-      <div class="pads"><button type="button" id="g-left" aria-label="Move basket left">←</button><button type="button" id="g-right" aria-label="Move basket right">→</button></div>
+      <canvas id="catch" aria-label="Catch the yarn game. Move the basket with the mouse, by dragging a finger, or with the left and right arrow keys."></canvas>
       <div id="scarf" aria-hidden="true"></div>
       <small id="g-msg" aria-live="polite">Move the basket with your mouse, your finger, or the arrow keys.</small>
     </div>
@@ -423,8 +434,8 @@ dialog form { display: flex; justify-content: space-between; align-items: center
   <div class="wrap cta">
     <div>
       <h2>Want something made for you?</h2>
-      <p>Bags, scarves, coasters, or an idea you can only half describe. Send a message with a reference photo or the colours you have in mind, and we will work the rest out together.</p>
-      <a class="big-link" href="mailto:hello@example.com?subject=Custom%20crochet%20order">Start a custom order</a>
+      <p>Bags, scarves, coasters, or an idea you can only half describe. Custom orders open soon. Until then, gather your reference photos and colours, and start on a design.</p>
+      <button type="button" class="big-link" id="start-order" aria-haspopup="dialog">Start a custom order</button>
     </div>
     <ol class="steps">
       <li><span>Send a photo or describe what you would like.</span></li>
@@ -439,9 +450,19 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 <div class="wrap">
 <p class="outro" aria-hidden="true">see you <b>next</b> row</p>
 <footer>
-  <span>© 2026 Twisted with Love. Every stitch made by hand.</span>
-  <span class="hand">twisted with love ♥</span>
+  <span>© 2026 Knot by NAZIAT. Every stitch made by hand.</span>
+  <span class="hand">knot by NAZIAT ♥</span>
 </footer></div>
+
+<dialog id="soon" aria-labelledby="soon-h">
+  <p class="hand">orders open soon</p>
+  <h2 id="soon-h">Get your design ready</h2>
+  <p>Pick a yarn for each round, crochet your own square, and save it for opening day.</p>
+  <canvas id="square" width="640" height="640" role="img" aria-label="Your crochet square"></canvas>
+  <div class="yarns" role="group" aria-label="Pick a yarn for the next round"></div>
+  <p class="hand" id="soon-msg" aria-live="polite"></p>
+  <div class="acts"><button type="button" id="sq-undo">Unravel</button><button type="button" id="sq-save">Save my design</button><button type="button" id="sq-close">Close</button></div>
+</dialog>
 
 <dialog id="zoom">
   <img alt="">
@@ -535,7 +556,7 @@ try { thread(localStorage.getItem('twl-yarn')); } catch (e) {}
   const COLS = ['#d81b67', '#f08fb4', '#c9a47a', '#6fb3a8', '#7a45a8', '#4f6fb0', '#d6402b'];
   const GOLD = '#f7d95c', INK = '#3b2417';
   const touch = matchMedia('(pointer: coarse)').matches;
-  const HELP = 'Yarn +1 \u00b7 golden yarn +3 \u00b7 tea slows everything down \u00b7 scissors snip 3 rows \u00b7 5 catches in a row earn a bonus row.';
+  const HELP = (touch ? 'Drag your finger to move the basket. ' : '') + 'Yarn +1 \u00b7 golden yarn +3 \u00b7 tea slows everything down \u00b7 scissors snip 3 rows \u00b7 5 catches in a row earn a bonus row.';
   let W = 600, H = 340, BW = 96, bx = 300, tx = 300, items = [], pops = [], stack = [];
   let rows = 0, streak = 0, left = 30, on = false, last = 0, spawn = 0, flash = 0, shake = 0, slow = 0, keys = 0, clock = 0;
   let best = 0; try { best = +localStorage.getItem('twl-best') || 0; } catch (e) {}
@@ -668,12 +689,6 @@ try { thread(localStorage.getItem('twl-yarn')); } catch (e) {}
     if (!on) { bx = tx; paint(); }
   });
   for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { dragX = null; });
-  for (const [id, dir] of [['g-left', -1], ['g-right', 1]]) {
-    const b = $(id);
-    b.addEventListener('pointerdown', e => { keys = dir; b.setPointerCapture(e.pointerId); e.preventDefault(); });
-    for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => { keys = 0; });
-    b.addEventListener('contextmenu', e => e.preventDefault());
-  }
   addEventListener('keydown', e => { if (on && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { keys = e.key === 'ArrowLeft' ? -1 : 1; e.preventDefault(); } });
   addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') keys = 0; });
   addEventListener('resize', size);
@@ -735,7 +750,7 @@ try { thread(localStorage.getItem('twl-yarn')); } catch (e) {}
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const c = document.getElementById('trail'), ctx = c.getContext('2d');
-  const pts = Array.from({ length: 14 }, () => ({ x: 0, y: 0 }));
+  const pts = Array.from({ length: matchMedia('(pointer: coarse)').matches ? 9 : 14 }, () => ({ x: 0, y: 0 }));
   let mx = 0, my = 0, held = false, alpha = 0, running = false;
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
@@ -769,6 +784,89 @@ try { thread(localStorage.getItem('twl-yarn')); } catch (e) {}
     requestAnimationFrame(draw);
   }
   size(); addEventListener('resize', size);
+})();
+
+// custom orders are not open yet: visitors crochet a square, one round per yarn, and save it for later
+(function () {
+  const $ = id => document.getElementById(id), box = $('soon'), cv = $('square'), g = cv.getContext('2d'), msg = $('soon-msg');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const YARNS = [['Magenta', '#d81b67'], ['Red', '#d6402b'], ['Butter', '#f7d95c'], ['Sea glass', '#2c8c7f'], ['Denim', '#4f6fb0'], ['Plum', '#7a45a8'], ['Latte', '#c9a47a'], ['Cream', '#fff3df']];
+  const LINES = ['Pick a yarn to start the middle.', 'A good start. What goes around it?', 'Two rounds in. Keep going.', 'It is turning into something.', 'One more round for the border.', 'Fastened off! Save it and keep it close.'];
+  const MAX = 5;
+  let rounds = [], grown = 1, raf = 0; // grown: how much of the newest round is stitched, 0 to 1
+  try { rounds = JSON.parse(localStorage.getItem('knot-square') || '[]').filter(c => YARNS.some(y => y[1] === c)).slice(0, MAX); } catch (e) {}
+
+  // stitches of round n as [x, y, angle], starting top left and going clockwise
+  function stitches(n) {
+    const out = [];
+    if (n === 0) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 - Math.PI / 2; out.push([Math.cos(a) * 36, Math.sin(a) * 36, a + Math.PI / 2]); } return out; }
+    const R = 36 + n * 58, k = n * 2 + 2;
+    for (let side = 0; side < 4; side++) for (let i = 0; i < k; i++) {
+      const u = -R + i / k * 2 * R, a = side * Math.PI / 2;
+      out.push([u * Math.cos(a) + R * Math.sin(a), u * Math.sin(a) - R * Math.cos(a), i ? a : a - Math.PI / 4]);
+    }
+    return out;
+  }
+  function petals(n, share) {
+    const all = stitches(n), len = n ? 34 : 30, wid = n ? 13 : 15;
+    all.slice(0, Math.ceil(all.length * share)).forEach(([x, y, a]) => {
+      g.save(); g.translate(x, y); g.rotate(a);
+      for (const o of n ? [-1, 0, 1] : [0]) {
+        g.beginPath(); g.ellipse(o * 17, 0, wid, len, o * .28, 0, Math.PI * 2);
+        g.fill(); g.stroke();
+      }
+      g.restore();
+    });
+  }
+  function paint() {
+    g.clearRect(0, 0, 640, 640); g.save(); g.translate(320, 320);
+    // the pattern still to come, in dashes
+    g.strokeStyle = 'rgba(59,36,23,.28)'; g.lineWidth = 3; g.setLineDash([10, 10]);
+    for (let n = rounds.length; n < MAX; n++) { const R = 58 + n * 58; g.beginPath(); g.rect(-R, -R, R * 2, R * 2); g.stroke(); }
+    g.setLineDash([]); g.strokeStyle = 'rgba(59,36,23,.55)'; g.lineWidth = 2.5;
+    for (let n = rounds.length - 1; n >= 0; n--) { g.fillStyle = rounds[n]; petals(n, n === rounds.length - 1 ? grown : 1); }
+    if (rounds.length) { g.fillStyle = '#3b2417'; g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  }
+  function update(animate) {
+    cancelAnimationFrame(raf);
+    msg.textContent = LINES[rounds.length];
+    $('sq-undo').disabled = !rounds.length; $('sq-save').disabled = !rounds.length;
+    box.querySelectorAll('.yarns button').forEach(b => { b.disabled = rounds.length >= MAX; });
+    cv.setAttribute('aria-label', rounds.length ? 'Your crochet square, from the middle out: ' + rounds.map(c => YARNS.find(y => y[1] === c)[0]).join(', ') : 'An empty crochet square pattern');
+    try { localStorage.setItem('knot-square', JSON.stringify(rounds)); } catch (e) {}
+    grown = 1;
+    if (!animate || still) return paint();
+    const t0 = performance.now();
+    (function step() {
+      grown = Math.max(0, Math.min(1, (performance.now() - t0) / 650)); paint();
+      if (grown < 1) raf = requestAnimationFrame(step);
+    })();
+  }
+  for (const [name, c] of YARNS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.title = name; b.setAttribute('aria-label', name); b.style.setProperty('--c', c);
+    b.addEventListener('click', () => { if (rounds.length < MAX) { rounds.push(c); update(true); } });
+    box.querySelector('.yarns').append(b);
+  }
+  $('sq-undo').addEventListener('click', () => { rounds.pop(); update(); });
+  $('sq-save').addEventListener('click', () => {
+    cancelAnimationFrame(raf); grown = 1; paint();
+    const o = document.createElement('canvas'), k = o.getContext('2d'); o.width = 760; o.height = 860;
+    k.fillStyle = '#fffaf3'; k.fillRect(0, 0, 760, 860); k.drawImage(cv, 60, 60);
+    k.fillStyle = '#3b2417'; k.textAlign = 'center'; k.font = '700 44px Gaegu, cursive'; k.fillText('my design for Knot by NAZIAT', 380, 790);
+    o.toBlob(blob => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-knot-design.png'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      msg.textContent = 'Saved. Bring it along when orders open.';
+    });
+  });
+  $('start-order').addEventListener('click', () => { update(); box.showModal(); });
+  $('sq-close').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { // a click on the dimmed page closes it
+    const r = box.getBoundingClientRect();
+    if (e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) box.close();
+  });
 })();
 </script>
 </body>
