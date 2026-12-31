@@ -125,7 +125,7 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 .ctrl button { width: 46px; height: 46px; padding: 0; font-size: 1.3rem; line-height: 1; box-shadow: 3px 3px 0 var(--latte); }
 .ctrl button:hover { box-shadow: 4px 4px 0 var(--latte); }
 
-/* the stage: one piece at a time, all seven pegged to one strand of yarn */
+/* the stage: one piece at a time, all ten pegged to one strand of yarn */
 .stage { display: grid; gap: 40px; }
 .piece { color: var(--mocha); display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 4vw, 60px); align-items: center; }
 .stage.js .piece:not(.on) { display: none; }
@@ -151,7 +151,7 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 .piece dd { display: inline; margin: 0 0 0 4px; }
 
 /* the line: thumbnails hanging from a strand, pegged */
-.line { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: clamp(6px, 1.4vw, 18px); padding-top: 14px; max-width: 760px; }
+.line { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); gap: clamp(6px, 1.4vw, 18px); padding-top: 14px; max-width: 760px; }
 .line::before { content: ""; position: absolute; left: -2%; right: -2%; top: 8px; height: 14px; border-top: 4px solid var(--magenta); border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform: scaleY(-1); }
 .line button { position: relative; padding: 4px 4px 12px; background: var(--paper); border: 0; border-radius: 0; box-shadow: 0 8px 14px -6px rgba(0,0,0,.6); transform-origin: 50% 0; transform: rotate(var(--r)) translateY(var(--drop)); transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .3s; opacity: .62; }
 .line button::before { content: ""; position: absolute; top: -9px; left: 50%; width: 9px; height: 20px; margin-left: -4.5px; background: var(--butter); border: 1.5px solid var(--mocha); border-radius: 2px; z-index: 1; }
@@ -299,7 +299,7 @@ dialog form { display: flex; justify-content: space-between; align-items: center
       <h2>Finished &amp; fastened off</h2>
       <div class="ctrl">
         <button type="button" id="prev" aria-label="Previous piece">←</button>
-        <output id="count" aria-live="polite">1 <small>/ 7</small></output>
+        <output id="count" aria-live="polite">1 <small>/ 10</small></output>
         <button type="button" id="next" aria-label="Next piece">→</button>
       </div>
     </div>
@@ -378,6 +378,39 @@ dialog form { display: flex; justify-content: space-between; align-items: center
           <h3>The reference-photo scarf</h3>
           <p>A custom order made from a picture on a phone. The phone is in the shot so you can compare the two.</p>
           <dl><div><dt>Made</dt><dd>November 2025</dd></div><div><dt>Colours</dt><dd>black, grey-blue, cream</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece p8">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/bird-window.jpg" alt="Round red crochet bird with a white belly, yellow beak and cross black eyebrows, sitting on a balcony ledge under green leaves">
+          <figcaption>not as cross as it looks</figcaption>
+        </button>
+        <div class="info">
+          <h3>The grumpy red bird</h3>
+          <p>A round little bird with a white belly, a yellow beak and two tufts on top. The eyebrows do most of the talking.</p>
+          <dl><div><dt>Eyes</dt><dd>black beads</dd></div><div><dt>Colours</dt><dd>red, white, yellow</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece p9">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/bird-and-flowers.jpg" alt="Red crochet bird on a pink crochet coaster with a red looped border, beside a glass jar of orange, red and pink gerberas">
+          <figcaption>guarding the gerberas</figcaption>
+        </button>
+        <div class="info">
+          <h3>Bird on a coaster</h3>
+          <p>The grumpy bird again, keeping watch from a pink crochet coaster with a red border. The flowers in the jar are the only things here that need water.</p>
+          <dl><div><dt>Crochet</dt><dd>bird and coaster</dd></div></dl>
+        </div>
+      </article>
+      <article class="piece p10">
+        <button type="button" class="photo" data-zoom>
+          <img src="photos/studio-bouquet.jpg" alt="Crochet bouquet of a large red lily, a pink tulip and a pale pink rosebud, wrapped in brown paper, net and blue tulip-print paper with a red ribbon">
+          <figcaption>lily, tulip, rosebud</figcaption>
+        </button>
+        <div class="info">
+          <h3>The mixed bouquet</h3>
+          <p>A red lily, a pink tulip and a pale pink rosebud, wrapped in kraft paper, net and tulip-print paper, then tied with a red ribbon.</p>
+          <dl><div><dt>Flowers</dt><dd>lily, tulip, rosebud</dd></div></dl>
         </div>
       </article>
       <div class="side" id="side" hidden>
