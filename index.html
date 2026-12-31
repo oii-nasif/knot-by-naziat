@@ -137,13 +137,13 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 .stage.js .side { grid-column: 2; grid-row: 2; align-self: start; }
 .piece .photo { cursor: zoom-in; border: 0; display: block; border-radius: 0; text-align: left; font-weight: 400; transform: rotate(-2.5deg); transform-origin: 50% 0; justify-self: center; }
 .piece .photo img { height: min(56vh, 540px); width: auto; max-width: min(100%, 78vw); }
-.stage.js .piece.on .photo { animation: hang .9s cubic-bezier(.3,1.4,.5,1) both; }
+.stage.js .piece.on .photo { animation: hang .45s cubic-bezier(.3,1.4,.5,1) both; }
 .stage.js .piece.on.back .photo { animation-name: hang-back; }
 @keyframes hang { from { opacity: 0; transform: translateX(60px) rotate(14deg); } 60% { transform: rotate(-6deg); } to { transform: rotate(-2.5deg); } }
 @keyframes hang-back { from { opacity: 0; transform: translateX(-60px) rotate(-16deg); } 60% { transform: rotate(2deg); } to { transform: rotate(-2.5deg); } }
 .piece .info { color: var(--paper); display: grid; gap: 12px; align-content: center; min-height: 12rem; }
-.stage.js .piece.on .info > * { animation: rise .6s cubic-bezier(.2,1,.4,1) both; }
-.stage.js .piece.on .info > :nth-child(2) { animation-delay: .08s; } .stage.js .piece.on .info > :nth-child(3) { animation-delay: .16s; }
+.stage.js .piece.on .info > * { animation: rise .35s cubic-bezier(.2,1,.4,1) both; }
+.stage.js .piece.on .info > :nth-child(2) { animation-delay: .04s; } .stage.js .piece.on .info > :nth-child(3) { animation-delay: .08s; }
 .piece h3 { font-size: clamp(2rem, 4.6vw, 3.6rem); font-weight: 800; letter-spacing: -0.03em; color: var(--butter); }
 .piece .info p { margin: 0; font-size: 1.08rem; max-width: 40ch; }
 .piece dl { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; font-size: .88rem; }
@@ -162,7 +162,7 @@ button:active { transform: translate(3px, 3px); box-shadow: none; }
 .line button[aria-current="true"]::before { background: var(--magenta); }
 .timer { height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--paper) 18%, transparent); overflow: hidden; max-width: 760px; }
 .timer i { display: block; height: 100%; width: 0; background: var(--butter); border-radius: 4px; }
-.timer.run i { animation: fill var(--t, 6s) linear both; }
+.timer.run i { animation: fill var(--t, 3s) linear both; }
 .stage:hover .timer.run i, .stage:focus-within .timer.run i { animation-play-state: paused; }
 @keyframes fill { to { width: 100%; } }
 .side { display: grid; gap: 34px; }
