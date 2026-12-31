@@ -43,6 +43,7 @@ section { padding: clamp(56px, 9vw, 120px) 0; position: relative; }
 #strand { position: fixed; left: 6px; top: 0; height: 100%; width: 44px; z-index: 5; pointer-events: none; }
 #strand path { fill: none; stroke: var(--magenta); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 #yarnfield { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+#trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
 @media (max-width: 800px) { #strand { display: none; } }
 
 /* nav */
@@ -236,6 +237,7 @@ dialog form { display: flex; justify-content: space-between; align-items: center
   <path pathLength="1" d="M22 0 C 44 60, 0 110, 22 170 S 44 280, 22 340 S 0 450, 22 510 S 44 620, 22 680 S 0 790, 22 850 S 40 950, 22 1000"/>
 </svg>
 <canvas id="yarnfield" aria-hidden="true"></canvas>
+<canvas id="trail" aria-hidden="true"></canvas>
 
 <header><div class="wrap">
   <nav aria-label="Main">
@@ -727,6 +729,46 @@ try { thread(localStorage.getItem('twl-yarn')); } catch (e) {}
   }
   size(); addEventListener('resize', size);
   if (still) addEventListener('scroll', () => draw(0), { passive: true }); else requestAnimationFrame(draw);
+})();
+
+// a loose thread follows the mouse, or a finger on touch screens
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.getElementById('trail'), ctx = c.getContext('2d');
+  const pts = Array.from({ length: 14 }, () => ({ x: 0, y: 0 }));
+  let mx = 0, my = 0, held = false, alpha = 0, running = false;
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    c.width = innerWidth * d; c.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function move(x, y) {
+    mx = x; my = y; held = true;
+    if (alpha <= 0) pts.forEach(p => { p.x = x; p.y = y; }); // start fresh, not from where it last faded
+    alpha = 1;
+    if (!running) { running = true; requestAnimationFrame(draw); }
+  }
+  const drop = () => { held = false; };
+  addEventListener('pointermove', e => { if (e.pointerType !== 'touch') move(e.clientX, e.clientY); });
+  document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') drop(); });
+  // touch events, because pointermove stops as soon as the browser starts scrolling
+  for (const ev of ['touchstart', 'touchmove']) addEventListener(ev, e => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, e => { if (!e.touches.length) drop(); }, { passive: true });
+  function draw() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (!held) alpha -= .025;
+    if (alpha <= 0) { running = false; return; }
+    pts[0].x = mx; pts[0].y = my;
+    for (let i = 1; i < pts.length; i++) {
+      pts[i].x += (pts[i - 1].x - pts[i].x) * .32;
+      pts[i].y += (pts[i - 1].y - pts[i].y) * .32 + .6; // slight droop
+    }
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.globalAlpha = alpha; ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.stroke();
+    requestAnimationFrame(draw);
+  }
+  size(); addEventListener('resize', size);
 })();
 </script>
 </body>
